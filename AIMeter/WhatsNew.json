@@ -1,6 +1,63 @@
 {
   "releases": [
     {
+      "version": "4.5.0",
+      "items": [
+        {
+          "symbol": "paintpalette",
+          "platforms": [
+            "iOS"
+          ],
+          "title": {
+            "en": "Widgets that read in any style",
+            "es": "Widgets legibles en cualquier estilo",
+            "de": "Widgets in jedem Stil lesbar",
+            "fr": "Des widgets lisibles dans tous les styles",
+            "ja": "どのスタイルでも読みやすいウィジェット",
+            "ko": "어떤 스타일에서도 잘 보이는 위젯",
+            "pt-BR": "Widgets legíveis em qualquer estilo",
+            "zh-Hans": "任何样式下都清晰的小组件"
+          },
+          "detail": {
+            "en": "On a tinted or clear Home Screen, the bars and figures now take the tint, so you can still tell how much of each limit is used.",
+            "es": "Con la pantalla de inicio con tinte o transparente, las barras y las cifras ahora toman el tinte, así que se sigue viendo cuánto lleva cada límite.",
+            "de": "Auf einem getönten oder klaren Home-Bildschirm übernehmen Balken und Zahlen jetzt die Tönung, sodass du weiterhin siehst, wie viel von jedem Limit verbraucht ist.",
+            "fr": "Sur un écran d’accueil teinté ou transparent, les barres et les chiffres prennent désormais la teinte : on voit toujours où en est chaque limite.",
+            "ja": "ホーム画面を色合いやクリアにしていても、バーと数値がその色合いになり、それぞれの上限をどれだけ使ったかがわかります。",
+            "ko": "홈 화면을 색조나 투명하게 설정해도 막대와 숫자가 그 색조를 따라, 각 한도를 얼마나 썼는지 알아볼 수 있습니다.",
+            "pt-BR": "Com a Tela de Início colorida ou transparente, as barras e os números agora seguem a cor, e dá para ver quanto de cada limite já foi usado.",
+            "zh-Hans": "主屏幕设为着色或透明时，进度条和数字现在会跟随色调，仍能看出每个限制用了多少。"
+          }
+        },
+        {
+          "symbol": "arrow.clockwise",
+          "platforms": [
+            "iOS"
+          ],
+          "title": {
+            "en": "Refresh from the Live Activity",
+            "es": "Actualiza desde la Actividad en vivo",
+            "de": "Aktualisieren aus der Live-Aktivität",
+            "fr": "Actualiser depuis l’activité en direct",
+            "ja": "ライブアクティビティから更新",
+            "ko": "실시간 현황에서 새로 고침",
+            "pt-BR": "Atualize pela Atividade ao Vivo",
+            "zh-Hans": "从实时活动刷新"
+          },
+          "detail": {
+            "en": "The Live Activity has a refresh button on the Lock Screen and in the Dynamic Island. A tap fetches that account’s figures without opening the app.",
+            "es": "La Actividad en vivo tiene un botón para actualizar en la pantalla bloqueada y en la Dynamic Island. Al tocarlo, trae las cifras de esa cuenta sin abrir la app.",
+            "de": "Die Live-Aktivität hat eine Taste zum Aktualisieren auf dem Sperrbildschirm und in der Dynamic Island. Ein Tippen lädt die Werte dieses Accounts, ohne die App zu öffnen.",
+            "fr": "L’activité en direct a un bouton d’actualisation sur l’écran verrouillé et dans la Dynamic Island. Touchez-le pour récupérer les chiffres de ce compte sans ouvrir l’app.",
+            "ja": "ロック画面とDynamic Islandのライブアクティビティに更新ボタンが付きました。タップすると、アプリを開かずにそのアカウントの数値を取得します。",
+            "ko": "잠금 화면과 Dynamic Island의 실시간 현황에 새로 고침 버튼이 생겼습니다. 탭하면 앱을 열지 않고 해당 계정의 수치를 가져옵니다.",
+            "pt-BR": "A Atividade ao Vivo tem um botão de atualizar na Tela Bloqueada e na Dynamic Island. Um toque busca os números dessa conta sem abrir o app.",
+            "zh-Hans": "锁定屏幕和灵动岛上的实时活动新增刷新按钮。轻点即可获取该账户的数据，无需打开 App。"
+          }
+        }
+      ]
+    },
+    {
       "version": "4.4.3",
       "items": [
         {
