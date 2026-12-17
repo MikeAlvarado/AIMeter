@@ -67,6 +67,7 @@ private struct WindowColumn: View {
                     Text("\(Int(window.displayedPct(prefs.displayMode)))%")
                         .font(Theme.figure(size: valueSize))
                         .foregroundStyle(Theme.ink)
+                        .widgetAccentable()
                     Text(prefs.displayMode.suffix)
                         .font(.system(size: 11))
                         .foregroundStyle(Theme.inkSecondary)

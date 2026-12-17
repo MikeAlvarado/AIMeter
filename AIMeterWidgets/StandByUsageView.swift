@@ -30,6 +30,7 @@ struct StandByUsageView: View {
                     Text(verbatim: "\(Int(window.displayedPct(prefs.displayMode)))")
                         .font(Theme.figure(size: 66))
                         .foregroundStyle(Theme.ink)
+                        .widgetAccentable()
                     Text(verbatim: "%")
                         .font(Theme.figure(size: 26))
                         .foregroundStyle(Theme.inkSecondary)

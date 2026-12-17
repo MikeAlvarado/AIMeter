@@ -1,4 +1,5 @@
 import SwiftUI
+import WidgetKit
 import UsageKit
 
 /// Icon + name + optional plan pill — the repeated first part of every
@@ -44,6 +45,7 @@ struct ProviderIdentityView: View {
 struct PlanPill: View {
     let name: String
     var compact = false
+    @Environment(\.widgetRenderingMode) private var renderingMode
 
     var body: some View {
         Text(name.capitalized)
@@ -55,6 +57,6 @@ struct PlanPill: View {
             .fixedSize()
             .padding(.horizontal, compact ? 7 : 10)
             .padding(.vertical, compact ? 1.5 : 3)
-            .background(Theme.track.opacity(0.7), in: Capsule())
+            .background(renderingMode == .fullColor ? AnyShapeStyle(Theme.track.opacity(0.7)) : Theme.trackStyle(renderingMode), in: Capsule())
     }
 }

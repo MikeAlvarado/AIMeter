@@ -59,6 +59,7 @@ struct SingleUsageWidgetView: View {
                         Text(verbatim: "\(Int(window.displayedPct(prefs.displayMode)))")
                             .font(Theme.figure(size: 40))
                             .foregroundStyle(Theme.ink)
+                            .widgetAccentable()
                         Text(verbatim: "%")
                             .font(Theme.figure(size: 17))
                             .foregroundStyle(Theme.inkSecondary)
@@ -162,6 +163,7 @@ private struct SingleUsageHeader: View {
 /// ring). The track is the bars' and the stroke 9 pt.
 private struct RingUsageView: View {
     let entry: SingleUsageEntry
+    @Environment(\.widgetRenderingMode) private var renderingMode
     private static let strokeWidth: CGFloat = 9
 
     var body: some View {
@@ -171,7 +173,7 @@ private struct RingUsageView: View {
             Spacer(minLength: 12)
             ZStack {
                 Circle()
-                    .stroke(Theme.track, lineWidth: Self.strokeWidth)
+                    .stroke(Theme.trackStyle(renderingMode), lineWidth: Self.strokeWidth)
                 if let window = entry.window {
                     Circle()
                         .trim(from: 0, to: min(max(window.displayedPct(prefs.displayMode), 0), 100) / 100)
@@ -180,12 +182,14 @@ private struct RingUsageView: View {
                             style: StrokeStyle(lineWidth: Self.strokeWidth, lineCap: .round)
                         )
                         .rotationEffect(.degrees(-90))
+                        .widgetAccentable()
                 }
                 VStack(spacing: 3) {
                     HStack(alignment: .firstTextBaseline, spacing: 0) {
                         Text(verbatim: entry.window.map { "\(Int($0.displayedPct(prefs.displayMode)))" } ?? "--")
                             .font(Theme.figure(size: 26))
                             .foregroundStyle(entry.window == nil ? Theme.inkSecondary : Theme.ink)
+                            .widgetAccentable()
                         if entry.window != nil {
                             Text(verbatim: "%")
                                 .font(Theme.figure(size: 12))

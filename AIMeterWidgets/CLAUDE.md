@@ -212,6 +212,22 @@ window's short name and its reset beside it, and its bar. No header and
 no refresh button: nothing there is read up close. At night the system
 tints it red itself; the colors are the usual levels.
 
+## Tinted and Clear Home Screens (iOS)
+
+On a Home Screen set to Tinted or Clear (Customize, iOS 18 and later)
+the system draws a widget in one color, `widgetRenderingMode`
+`.accented`, keeping only each part's opacity. The bars' opaque track
+took that color whole and every bar read as full, whatever its figure
+(measured on the iOS 27.3 simulator before 4.5.0). So, outside full
+color, the track (bars, the ring, the plan pill) is the content's color
+at a fifth (`Theme.trackStyle`, `Shared/ThemeComponents.swift`), and the
+bars' fill, the ring's stroke and each widget's large figure carry the
+tint (`widgetAccentable`): the figures that the card's protagonist, the
+medium columns, Single Limit (bar and ring), the condensed all-accounts
+rows and StandBy draw. Full color is untouched. The Lock Screen's
+accessories were already right (system gauges), and so is the Live
+Activity, which is always full color.
+
 ## The control (iOS 18 and later)
 
 `UsageControl` (`AIMeterControl`, registered in the bundle behind

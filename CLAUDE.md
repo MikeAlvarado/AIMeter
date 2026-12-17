@@ -2021,7 +2021,9 @@ into its color with no halo. Every usage figure, in the app, the
 widgets, the Live Activity, the Lock Screen and the Watch, is
 `Theme.figure(size:)`: SF Rounded, semibold, tabular digits. Widgets keep
 the flat `Theme.card` as their container (a widget is a card on the Home
-Screen).
+Screen); on a Tinted or Clear Home Screen their tracks fade and their
+fills and large figures take the system's tint (`Theme.trackStyle`,
+`widgetAccentable`; see `AIMeterWidgets/CLAUDE.md`).
 
 **Account cards** (4.0): one composition everywhere an account is shown
 as a card. `AccountCardLayout` (Shared, pure, tested) picks the

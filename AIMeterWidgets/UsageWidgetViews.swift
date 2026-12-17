@@ -176,6 +176,7 @@ struct WidgetHero: View {
                     Text(verbatim: "\(Int(window.displayedPct(prefs.displayMode)))")
                         .font(Theme.figure(size: figureSize))
                         .foregroundStyle(Theme.ink)
+                        .widgetAccentable()
                     Text(verbatim: "%")
                         .font(Theme.figure(size: figureSize * 0.46))
                         .foregroundStyle(Theme.inkSecondary)

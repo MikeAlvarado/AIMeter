@@ -36,7 +36,8 @@ can follow.
   desktop: one account's limits, a single number (a bar or a ring), or
   every account at once (two in full, or six condensed). Countdowns tick
   live, and on iOS the widgets refresh themselves. In StandBy a small
-  widget turns into one large figure, readable across the room.
+  widget turns into one large figure, readable across the room, and on a
+  Tinted or Clear Home Screen the bars take the tint and stay readable.
 - **A control.** On iOS 18, one account's figure in Control Center, on
   the Lock Screen or on the Action button; a tap refreshes it.
 - **iPad and iPhone Duo.** Two or more accounts in two columns of cards

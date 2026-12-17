@@ -1,5 +1,6 @@
 import SwiftUI
 import UsageKit
+import WidgetKit
 
 /// Thin capsule progress bar — the same bar in app and widgets.
 struct UsageBarView: View {
@@ -11,23 +12,41 @@ struct UsageBarView: View {
     /// full color from the leading end. Quiet on purpose: no glow, nothing
     /// that shines (Mike, 2026-10-21).
     var lit = false
+    /// Full color in the app; in a widget on a Tinted or Clear Home
+    /// Screen, `.accented` (see `Theme.trackStyle`).
+    @Environment(\.widgetRenderingMode) private var renderingMode
 
     var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
-                Capsule().fill(Theme.track)
+                Capsule().fill(Theme.trackStyle(renderingMode))
                 if let value {
                     Capsule()
                         .fill(lit
                               ? AnyShapeStyle(LinearGradient(colors: [tint.opacity(0.85), tint], startPoint: .leading, endPoint: .trailing))
                               : AnyShapeStyle(tint))
                         .frame(width: proxy.size.width * min(max(value, 0), 100) / 100)
+                        // The tint of a Tinted Home Screen, so the filled
+                        // part stands out from the track.
+                        .widgetAccentable()
                 }
             }
         }
         .frame(height: height)
         // Decorative: the row already exposes the name and percentage.
         .accessibilityHidden(true)
+    }
+}
+
+extension Theme {
+    /// The bars' and the ring's track. On a Tinted or Clear Home Screen
+    /// iOS draws a widget in one color and keeps only each part's
+    /// opacity, so the opaque `track` took the color whole and a bar read
+    /// as full whatever its figure (measured on the iOS 27.3 simulator):
+    /// there it is the content's color at a fifth, and the fill carries
+    /// the tint (`widgetAccentable`).
+    static func trackStyle(_ mode: WidgetRenderingMode) -> AnyShapeStyle {
+        mode == .fullColor ? AnyShapeStyle(track) : AnyShapeStyle(.primary.opacity(0.2))
     }
 }
 

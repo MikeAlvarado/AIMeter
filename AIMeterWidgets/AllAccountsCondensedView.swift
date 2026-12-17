@@ -89,6 +89,7 @@ struct CondensedAccountsView: View {
                 Text(verbatim: Self.percent(hero, prefs))
                     .font(Theme.figure(size: 15))
                     .foregroundStyle(hero == nil ? Theme.inkSecondary : Theme.ink)
+                    .widgetAccentable()
                     .frame(width: Self.figureWidth, alignment: .trailing)
             }
             if row.snapshot != nil {
