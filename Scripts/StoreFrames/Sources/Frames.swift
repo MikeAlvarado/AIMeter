@@ -186,7 +186,7 @@ func renderFrames(rawDir: String, outDir: String, specs: [FrameSpec]) {
 let phoneSpecs: [FrameSpec] = [
     FrameSpec(name: "iphone-01-all-limits", headline: "All your AI limits,\none glance.", subhead: "Every window of every account,\nyellow and red as you near a limit.", image: "dashboard.png", textOnTop: true, device: .phone),
     FrameSpec(name: "iphone-02-widgets", headline: "Widgets that\nkeep score.", subhead: "Small, medium, large and Lock Screen. One account or all of them.", image: "home-widgets.png", textOnTop: true, device: .phone, tilt: 4),
-    FrameSpec(name: "iphone-03-history", headline: "Every reset,\ncharted.", subhead: "24 hours, 7 days or 30 days for each limit, kept on your device.", image: "detail-week30.png", textOnTop: false, device: .phone),
+    FrameSpec(name: "iphone-03-history", headline: "Every reset,\ncharted.", subhead: "Up to 90 days for each limit, kept on your device.", image: "detail-week30.png", textOnTop: false, device: .phone),
     FrameSpec(name: "iphone-04-alerts", headline: "Alerts before you\nhit the wall.", subhead: "Near-limit, run-out, early-reset and sign-in alerts, per account.", image: "detail-smart.png", textOnTop: true, device: .phone, tilt: 4),
     FrameSpec(name: "iphone-05-pace", headline: "Know your pace.", subhead: "On pace, ahead or behind, and when a window will run out early.", image: "detail-top.png", textOnTop: true, device: .phone, tilt: 4),
     FrameSpec(name: "iphone-06-accounts", headline: "Every account,\nits own icon.", subhead: "Name and icon per account, shown everywhere. Dark mode included.", image: "dashboard-dark.png", textOnTop: true, device: .phone),
@@ -197,7 +197,7 @@ let phoneSpecs: [FrameSpec] = [
 
 let padSpecs: [FrameSpec] = [
     FrameSpec(name: "ipad-01-all-limits", headline: "All your AI limits, one glance.", subhead: "Every window of every account,\nyellow and red as you near a limit.", image: "ipad-dashboard.png", textOnTop: true, device: .pad, tilt: -2),
-    FrameSpec(name: "ipad-02-history", headline: "Every reset, charted.", subhead: "24 hours, 7 days or 30 days for each limit, kept on your device.", image: "ipad-detail.png", textOnTop: true, device: .pad, tilt: 2),
+    FrameSpec(name: "ipad-02-history", headline: "Every reset, charted.", subhead: "Up to 90 days for each limit, kept on your device.", image: "ipad-detail.png", textOnTop: true, device: .pad, tilt: 2),
     // Not the alerts screen on iPad: the 13" display is tall enough that
     // the Spend and Extra usage cards — dollar amounts, a price reference
     // under 2.3.7 — stay on screen however far it scrolls, and the footnote
@@ -214,7 +214,7 @@ let duoSpecs: [FrameSpec] = [
     // Text on top, so the device hangs off the bottom edge: the capture
     // ends on the Spend card's title, which must stay out of the frame
     // (no price, App Review 2.3.7).
-    FrameSpec(name: "duo-03-history", headline: "Every reset,\ncharted.", subhead: "24 hours, 7 days or 30 days for each limit.", image: "duo-inner-detail.png", textOnTop: true, device: .duo, tilt: -3),
+    FrameSpec(name: "duo-03-history", headline: "Every reset,\ncharted.", subhead: "Up to 90 days for each limit.", image: "duo-inner-detail.png", textOnTop: true, device: .duo, tilt: -3),
     FrameSpec(name: "duo-04-pace", headline: "Know your pace.", subhead: "On pace, ahead or behind, for every window.", image: "duo-outer-detail.png", textOnTop: true, device: .duo, tilt: 3),
     // No price, ever (App Review 2.3.7): see `phoneSpecs`' closing frame.
     FrameSpec(name: "duo-05-open-source", headline: "Open source.\nNo account.", subhead: "No server. Nothing leaves your device.", image: nil, textOnTop: true, device: .duo),

@@ -91,7 +91,14 @@ through the DEBUG `-AIMeterDemo YES` launch argument now in the app;
 `detail-smart.png` is the account's settings page reached from
 Settings → Account settings (demo mode hides Provider Detail's link to
 it), and the iPad's detail frame shows the Spend card's first row only,
-no amount. The set lives in `roadmap/screenshots-4.0/` (local), and the
+no amount. 4.5 (2026-12-17) retook only the iPad's three captures, on the iPad Pro
+13" (M5) with the status bar at 9:41: since 4.3 the iPad Dashboard puts
+two accounts in two columns, and the store still showed the 4.0 single
+column; the iPhone's captures are 4.0's, and the history subhead now
+reads "Up to 90 days for each limit" (the chart keeps 90 days since
+4.4). The tour opens on a fresh install there: "Skip tour" first. The
+uploaded copies are flattened without alpha (`roadmap/screenshots-4.5/upload/`).
+The set lives in `roadmap/screenshots-4.0/` (local), and the
 README's pictures and the website's `og.png` are cut from it: the
 banner from the header's content band, 1600 × 667, the three others
 from `iphone-02/03/04` at 600 wide, the social card from the search
