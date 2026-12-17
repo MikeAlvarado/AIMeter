@@ -266,7 +266,34 @@ above); no new target, no push entitlement.
   - **The percentage is eventually-consistent, not real-time.** It only
     changes when something already running happens to call `.update()` —
     there is no way to push a fresh number the moment usage actually
-    changes server-side. Stated limitation, not a bug to chase.
+    changes server-side. Stated limitation, not a bug to chase. The
+    one way the user can ask for a fresher one is the activity's own
+    refresh button (below).
+- **Refresh button** (4.5.0): a round arrow beside the countdown on the
+  Lock Screen and beside the figure in the expanded Dynamic Island (at
+  the bottom its corner clipped it), not in the compact or minimal
+  presentations (no room). It runs `RefreshLiveActivityIntent`
+  (`Shared/`, a `LiveActivityIntent`, so iOS performs it in the app's
+  process, launching it in the background if it isn't running:
+  measured on the iOS 27.3 simulator, a tap with the app quit started a
+  new process that logged `RefreshLiveActivityIntent.perform()` and
+  finished). The type lives in `Shared/` because the button and the
+  perform need the same one; the work is `LiveActivityRefresher`, one
+  per target: the app's (`AIMeter/Intents/`) fetches that one account
+  through the live model when there is one (`UsageModel.refresh(accountID:)`,
+  so its cards and the Watch follow) or else its own `RefreshService`
+  with `allowsLiveActivityStart` off, the way the background task does,
+  and the fetch's pipeline updates the activity as any fetch does; the
+  extension's, which iOS isn't expected to run, does the widgets' own
+  refresh. At most one fetch every 15 s per account
+  (`LiveActivityRefresher.isDue`, `LiveActivityRefresherTests`), so a
+  few taps are one token rotation. Demo mode fetches nothing. The
+  button is its own VoiceOver element ("Refresh"); the header and the
+  countdown are one each, no longer the whole activity as one, which
+  would have swallowed the button. Never give the timer text
+  `fixedSize()` here: the activity then failed to render at all
+  ("Content load failed", the activity never shown; measured on the
+  simulator).
 - **No new update machinery — reuses the two fetch paths that already
   exist and already persist fresh snapshots**, instead of polling or a
   new background task: `RefreshService.refresh()` (`AIMeter/Services/`,

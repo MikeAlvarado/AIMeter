@@ -53,7 +53,8 @@ can follow.
 - **Apple Watch.** An app and complications showing what the iPhone last
   fetched. The Watch never holds a login.
 - **Live Activity.** An account's session countdown on the Lock Screen and
-  the Dynamic Island, with its pet if you like. Opt-in, per account.
+  the Dynamic Island, with its pet if you like, and a button that
+  fetches it again right there. Opt-in, per account.
 - **Several accounts, three services.** Claude, Codex and GitHub
   Copilot side by side, personal and work, each with its own name, icon
   and alerts. Drag to reorder, or let the one closest to a limit come

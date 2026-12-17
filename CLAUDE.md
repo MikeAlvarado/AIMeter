@@ -215,7 +215,10 @@ below and `AIMeterWatch/CLAUDE.md`.
   `ShowUsageIntent`, `AIMeterShortcuts` in `RefreshUsageIntent.swift`;
   `AccountUsageIntent`, `NextResetsIntent`, `OpenAccountIntent` and their
   `AccountEntity` in `AccountIntents.swift`), both platforms; see
-  "Conventions" for why they exist.
+  "Conventions" for why they exist. iOS only, `LiveActivityRefresher.swift`:
+  the app's half of the Live Activity's refresh button
+  (`Shared/RefreshLiveActivityIntent.swift`, see "Live Activity" in
+  `AIMeterWidgets/CLAUDE.md`).
 - `Shared/` — `Surfaces.swift` is the backdrop and the two surfaces
   (`AppBackground`, `cardSurface`, `glassControl`) and
   `AccountCardLayout.swift` the rule for which window leads a card, see

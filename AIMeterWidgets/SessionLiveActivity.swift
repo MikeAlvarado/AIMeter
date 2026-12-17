@@ -1,5 +1,6 @@
 #if os(iOS)
 import ActivityKit
+import AppIntents
 import SwiftUI
 import WidgetKit
 import UsageKit
@@ -40,7 +41,12 @@ struct SessionLiveActivity: Widget {
                     }
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    percentText(context.state, size: 15)
+                    // The button beside the figure, not under it: the
+                    // island's bottom corners clip a button placed there.
+                    HStack(spacing: 8) {
+                        percentText(context.state, size: 15)
+                        ActivityRefreshButton(accountID: context.attributes.accountID)
+                    }
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -148,24 +154,52 @@ private struct LockScreenView: View {
                     .font(Theme.figure(size: 16))
                     .foregroundStyle(Theme.ink)
             }
+            // VoiceOver: the account with its figure, then the countdown,
+            // then the button (one element for all three would swallow
+            // the button).
+            .accessibilityElement(children: .combine)
             UsageBarView(value: state.usedPct, tint: UsageWindow.tint(usedPct: state.usedPct, severity: state.severity, usageColors: Preferences.load().usageColors))
                 .frame(height: Theme.barHeight)
-            HStack(spacing: 4) {
-                Image(systemName: "arrow.circlepath")
-                if let title = state.windowTitle {
-                    Text(title)
-                    ResetLineText(resetsAt: state.resetsAt, style: .relative, now: Date())
-                } else {
-                    Text(timerInterval: Date()...max(state.resetsAt, Date().addingTimeInterval(1)), countsDown: true)
-                    Text("until reset")
+            HStack(spacing: 8) {
+                HStack(spacing: 4) {
+                    Image(systemName: "arrow.circlepath")
+                    if let title = state.windowTitle {
+                        Text(title)
+                        ResetLineText(resetsAt: state.resetsAt, style: .relative, now: Date())
+                    } else {
+                        Text(timerInterval: Date()...max(state.resetsAt, Date().addingTimeInterval(1)), countsDown: true)
+                        Text("until reset")
+                    }
                 }
+                .font(.system(size: 11))
+                .foregroundStyle(Theme.inkSecondary)
+                .accessibilityElement(children: .combine)
+                Spacer(minLength: 0)
+                ActivityRefreshButton(accountID: attributes.accountID)
             }
-            .font(.system(size: 11))
-            .foregroundStyle(Theme.inkSecondary)
         }
         .padding(16)
-        // One VoiceOver element: the account, its figure and the countdown.
-        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Fetches the account now (`RefreshLiveActivityIntent`): the same arrow
+/// the widgets' headers carry, on a round tile a finger can find, beside
+/// the countdown. Its own VoiceOver element, "Refresh", after the
+/// activity's one.
+private struct ActivityRefreshButton: View {
+    let accountID: String
+
+    var body: some View {
+        Button(intent: RefreshLiveActivityIntent(accountID: accountID)) {
+            Image(systemName: "arrow.clockwise")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(Theme.inkSecondary)
+                .frame(width: 26, height: 26)
+                .background(Theme.track, in: Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Refresh"))
     }
 }
 #endif
