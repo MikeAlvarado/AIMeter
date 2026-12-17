@@ -79,4 +79,85 @@ final class NotchIslandClearanceTests: XCTestCase {
         let pastTheCentre = Clearance.menusMaxX([CGRect(x: 1600, y: 0, width: 200, height: 30)], notch: centre)
         XCTAssertEqual(Clearance.availableWing(notch: centre, menusMaxX: pastTheCentre, statusItemsMinX: nil, ear: ear), 0, "a menu running past the centre leaves no room")
     }
+
+    // MARK: - Memory: how rarely the Accessibility reads happen
+
+    private let start = Date(timeIntervalSince1970: 1_800_000_000)
+
+    /// A menu bar read once, with one app that has an item and one that
+    /// doesn't.
+    private func measured() -> Clearance.Memory {
+        var memory = Clearance.Memory()
+        memory.place(at: notch)
+        memory.willReadItems(now: start)
+        memory.readItems(minX: 1012, owners: ["app.item"], running: ["app.item", "app.plain"])
+        return memory
+    }
+
+    func testTheStatusItemsAreReadOnceAndAgainOnlyAfterHalfADay() {
+        var fresh = Clearance.Memory()
+        fresh.place(at: notch)
+        XCTAssertTrue(fresh.needsItems(now: start))
+        fresh.willReadItems(now: start)
+        XCTAssertFalse(fresh.needsItems(now: start), "one on its way is enough")
+        let memory = measured()
+        XCTAssertEqual(memory.statusItemsMinX, 1012)
+        XCTAssertFalse(memory.needsItems(now: start.addingTimeInterval(3600)), "time alone asks for nothing")
+        XCTAssertTrue(memory.needsItems(now: start.addingTimeInterval(Clearance.Memory.maxAge)))
+    }
+
+    func testOnlyALaunchOrQuitThatMayMoveTheItemsReadsThemAgain() {
+        var memory = measured()
+        XCTAssertFalse(memory.launched("app.plain"), "known to have none")
+        XCTAssertFalse(memory.quit("app.plain"))
+        XCTAssertFalse(memory.needsItems(now: start))
+        XCTAssertTrue(memory.launched("app.new"), "never seen: it may have one")
+        XCTAssertTrue(memory.needsItems(now: start))
+        memory = measured()
+        XCTAssertTrue(memory.quit("app.item"))
+        XCTAssertTrue(memory.needsItems(now: start))
+        memory = measured()
+        XCTAssertTrue(memory.launched("app.item"))
+    }
+
+    func testAMenuBarThatDoesNotAnswerIsAskedLaterNotAtOnce() {
+        var memory = Clearance.Memory()
+        memory.place(at: notch)
+        memory.willReadItems(now: start)
+        memory.itemsUnanswered(now: start)
+        XCTAssertFalse(memory.needsItems(now: start.addingTimeInterval(60)))
+        XCTAssertTrue(memory.needsItems(now: start.addingTimeInterval(Clearance.Memory.retryAfter)))
+    }
+
+    func testAnAppsMenusAreReadOnce() {
+        var memory = measured()
+        XCTAssertTrue(memory.needsMenus(of: "app.plain"))
+        memory.willReadMenus(of: "app.plain")
+        memory.readMenus(of: "app.plain", maxX: 520)
+        XCTAssertFalse(memory.needsMenus(of: "app.plain"))
+        XCTAssertEqual(memory.menusMaxX(of: "app.plain"), 520)
+        XCTAssertNil(memory.menusMaxX(of: "app.item"), "each app has its own")
+    }
+
+    func testAnAppWithNoMenusIsNotAskedForever() {
+        var memory = measured()
+        for _ in 0..<Clearance.Memory.maxMenuReads {
+            XCTAssertTrue(memory.needsMenus(of: "app.launching"))
+            memory.willReadMenus(of: "app.launching")
+            memory.readMenus(of: "app.launching", maxX: nil)
+        }
+        XCTAssertFalse(memory.needsMenus(of: "app.launching"))
+    }
+
+    func testAnotherScreenForgetsEverything() {
+        var memory = measured()
+        memory.readMenus(of: "app.plain", maxX: 520)
+        memory.place(at: notch)
+        XCTAssertEqual(memory.statusItemsMinX, 1012, "the same place keeps what it knows")
+        memory.place(at: CGRect(x: 1720, y: 1410, width: 0, height: 30))
+        XCTAssertFalse(memory.isPlaced(at: notch))
+        XCTAssertNil(memory.statusItemsMinX)
+        XCTAssertNil(memory.menusMaxX(of: "app.plain"))
+        XCTAssertTrue(memory.needsItems(now: start))
+    }
 }

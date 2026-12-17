@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 
 /// How far the wings beside a real notch may reach without covering the
 /// menu bar's own items (see "Claude Code sessions" in the repo-root

@@ -95,19 +95,19 @@ extension NotchIslandController {
         let fullScreen: @Sendable (Notification) -> Void = { [weak self] _ in
             Task { @MainActor [weak self] in
                 self?.scheduleFullScreenChecks()
-                // Another app brings its own menus, and maybe a new
-                // status item.
-                self?.scheduleClearanceChecks()
+                // Another app brings its own menus.
+                self?.clearanceAppActivated()
             }
         }
         observers.append((workspace, workspace.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main, using: fullScreen)))
-        // An app's status item comes and goes with the app; one launched
-        // can take a few seconds to put it up.
-        let launched: @Sendable (Notification) -> Void = { [weak self] _ in
-            Task { @MainActor [weak self] in self?.scheduleClearanceChecks(after: [.seconds(1), .seconds(4)]) }
+        // An app's status item comes and goes with the app.
+        let launched: @Sendable (Notification) -> Void = { [weak self] note in
+            let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+            Task { @MainActor [weak self] in self?.clearanceAppLaunched(app) }
         }
-        let quit: @Sendable (Notification) -> Void = { [weak self] _ in
-            Task { @MainActor [weak self] in self?.scheduleClearanceChecks() }
+        let quit: @Sendable (Notification) -> Void = { [weak self] note in
+            let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+            Task { @MainActor [weak self] in self?.clearanceAppQuit(app) }
         }
         observers.append((workspace, workspace.addObserver(forName: NSWorkspace.didLaunchApplicationNotification, object: nil, queue: .main, using: launched)))
         observers.append((workspace, workspace.addObserver(forName: NSWorkspace.didTerminateApplicationNotification, object: nil, queue: .main, using: quit)))
@@ -116,7 +116,10 @@ extension NotchIslandController {
         // a moment later, once the system has applied it, with no polling.
         let distributed = DistributedNotificationCenter.default()
         let accessibility: @Sendable (Notification) -> Void = { [weak self] _ in
-            Task { @MainActor [weak self] in self?.scheduleClearanceChecks(after: [.milliseconds(500), .seconds(2)]) }
+            Task { @MainActor [weak self] in
+                self?.scheduleClearance(after: .milliseconds(500))
+                self?.scheduleClearance(after: .seconds(2))
+            }
         }
         observers.append((distributed, distributed.addObserver(forName: Notification.Name("com.apple.accessibility.api"), object: nil, queue: .main, using: accessibility)))
         // While AIMeter itself is frontmost the global pointer monitor

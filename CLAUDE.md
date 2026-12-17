@@ -119,7 +119,8 @@ below and `AIMeterWatch/CLAUDE.md`.
   their "!" and their group) and `NotchIslandController+Clearance.swift`
   (where the menu bar's own items are) over
   `Shared/NotchIslandModel+Sessions.swift`,
-  `Shared/NotchIslandClearance.swift` and the pets themselves,
+  `Shared/NotchIslandClearance.swift` (with `+Memory.swift`, what the
+  Accessibility reads found, so each is made once) and the pets themselves,
   `Shared/SessionPet.swift` (identity, the deal, the clock) and
   `SessionPet+Sprites.swift` (the hand-drawn pixels, which
   `Scripts/pets-preview.sh` draws into one PNG), all pure and tested,
@@ -1296,23 +1297,34 @@ the account silently freezes at its last snapshot.
   on macOS 27, 2026-10-15). That copy is told to remove AIMeter with −
   if it's in the list and add it with +, under the switch and on the
   tour's card, instead of being asked again for a permission that looks
-  given. The island measures again whenever the Accessibility list
+  given. The island checks the permission again whenever the Accessibility list
   changes (macOS posts `com.apple.accessibility.api`, a distributed
   notification) and at every app switch, so a permission given in
   System Settings takes effect at once, with no relaunch and no polling;
   nothing is measured at all while no session's name is shown.
   Level-25 windows in that list, where
   status items lived before, still count with no permission. Only those
-  frames are ever read, on a queue of their own (the first read of an
-  app takes tens of milliseconds, 1.5 s for every app running here,
-  later ones a few for all of them; each read waits at most 0.25 s for
-  an app that doesn't answer, the timeout set on the system-wide
-  element, since one set on an app's element left its children's reads
-  to the default of seconds), on every relocation, after an app
-  switch, launch or quit, and every 20 s while the permission path runs,
-  then asking only the apps found with status items, since an item that
-  changes width (a temperature, a battery's percentage) moves every item
-  left of it (`NotchIslandController+Clearance.swift`). On a screen
+  frames are ever read, on a queue of their own (each read waits at most
+  0.25 s for a process that doesn't answer, the timeout set on the
+  system-wide element, since one set on an app's element left its
+  children's reads to the default of seconds), and as rarely as can be:
+  macOS 27.3 names in its menu bar privacy indicator every app that reads
+  another through Accessibility, for 15 s after each read and in its list
+  for much longer (measured 2026-12-16 in `AXVisualSupportAgent`'s log,
+  category `DisplayInUseShield`; no API or setting of ours turns it off).
+  Until 4.4.2 the island asked every running app at each app switch and
+  those with items every 20 s, so "AIMeter, accessing Dictation and 45
+  more" never left. Now one process is asked for every status item,
+  `MenuBarAgent`, whose windows hold a slot for each, whichever app it
+  belongs to, and only the open app for its menus; and what they say is
+  kept in memory (`NotchIslandClearance.Memory`, pure, tested) until
+  something changes: an app's menus are read the first time it comes
+  forward, the status items again only when an app that may have one
+  launches, one that has one quits, or after 12 h, and everything when the
+  island's place changes. Nothing runs on a timer. The price: an item that
+  grows on its own (a temperature, a battery's percentage) is noticed at
+  the next of those. Never add a read on a timer or at every app switch
+  here (`NotchIslandController+Clearance.swift`). On a screen
   without a notch that room is measured from the line down its centre,
   which the drawn row is centred on (`NotchIslandClearance.anchor`), and
   the name gets what the rest of the row leaves of it (`NamedRowLayout`).
@@ -2289,7 +2301,8 @@ key exactly (`%@`, `%lld`, `%%`, positional `%1$@` when reordered).
   the notch may reach: the status items found in a window list or
   placed by the Accessibility API (this Mac's, measured on macOS 27), the
   menus' edge, the narrower side for both, and on a screen without a
-  notch the room either side of its centre (`NotchIslandClearanceTests`). The host
+  notch the room either side of its centre, and how rarely the menu bar is
+  read again (`NotchIslandClearanceTests`). The host
   app's own model is empty under XCTest (`UsageModel.isTestHost`: no
   registry, no platform services, no speculative Claude Code mirror), so
   a test run never reads an account's Keychain item: the host is built

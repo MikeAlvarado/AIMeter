@@ -1,6 +1,37 @@
 {
   "releases": [
     {
+      "version": "4.4.3",
+      "items": [
+        {
+          "symbol": "hand.raised",
+          "platforms": [
+            "macOS"
+          ],
+          "title": {
+            "en": "Quieter in the menu bar",
+            "es": "Más discreto en la barra de menús",
+            "de": "Leiser in der Menüleiste",
+            "fr": "Plus discret dans la barre des menus",
+            "ja": "メニューバーで目立たなく",
+            "ko": "메뉴 막대에서 더 조용하게",
+            "pt-BR": "Mais discreto na barra de menus",
+            "zh-Hans": "在菜单栏中更低调"
+          },
+          "detail": {
+            "en": "With “Avoid covering the menu bar” on, AIMeter now reads where the menu bar’s items are once, and again only when something changes. macOS 27.3 no longer lists it all day among the apps accessing others.",
+            "es": "Con “No tapar la barra de menús” activado, AIMeter ahora lee dónde están los elementos de la barra una sola vez, y de nuevo solo cuando algo cambia. macOS 27.3 ya no lo muestra todo el día entre las apps que acceden a otras.",
+            "de": "Wenn „Menüleiste nicht verdecken“ aktiv ist, liest AIMeter die Position der Menüleistenobjekte jetzt einmal und erneut nur, wenn sich etwas ändert. macOS 27.3 führt es nicht mehr den ganzen Tag unter den Apps, die auf andere zugreifen.",
+            "fr": "Avec « Ne pas couvrir la barre des menus » activé, AIMeter lit désormais l’emplacement des éléments de la barre une seule fois, puis seulement quand quelque chose change. macOS 27.3 ne l’affiche plus toute la journée parmi les apps qui accèdent à d’autres.",
+            "ja": "「メニューバーを隠さない」がオンのとき、AIMeter はメニューバーの項目の位置を一度だけ読み取り、変化があったときだけ読み直すようになりました。macOS 27.3 で、ほかのアプリにアクセスしているアプリとして一日中表示されることはなくなります。",
+            "ko": "‘메뉴 막대를 가리지 않기’가 켜져 있으면 AIMeter는 이제 메뉴 막대 항목의 위치를 한 번 읽고, 무언가 바뀔 때만 다시 읽습니다. macOS 27.3에서 더 이상 하루 종일 다른 앱에 접근하는 앱 목록에 표시되지 않습니다.",
+            "pt-BR": "Com “Não cobrir a barra de menus” ativado, o AIMeter agora lê onde estão os itens da barra uma única vez, e de novo só quando algo muda. O macOS 27.3 não o mostra mais o dia todo entre os apps que acessam outros.",
+            "zh-Hans": "开启“不遮挡菜单栏”后，AIMeter 现在只读取一次菜单栏项目的位置，仅在有变化时才重新读取。macOS 27.3 不再整天将它列在访问其他 App 的 App 中。"
+          }
+        }
+      ]
+    },
+    {
       "version": "4.4.2",
       "items": [
         {

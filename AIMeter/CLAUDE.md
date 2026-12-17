@@ -1000,10 +1000,10 @@
     views in the window", a crash on the first peek — so the hosting
     view sits inside `NotchIslandContainerView`, a plain autoresizing
     container that forwards `hitTest` to it, with `sizingOptions` empty.
-  - **No timers while collapsed**, but for a Claude Code session's (and
-    the menu bar clearance's 20 s re-read, which runs only while a
-    session's name shows beside the notch with "Avoid covering the menu
-    bar" on and the Accessibility permission given):
+  - **No timers while collapsed**, but for a Claude Code session's (the
+    menu bar clearance has none: each of its reads lights macOS 27.3's
+    privacy indicator, see "Claude Code sessions" in the repo-root
+    CLAUDE.md):
     its pets step on a shared 8 Hz `TimelineView` inside each
     `PixelPetView` (a leaf, so the slab's identity never changes), only
     while one is shown; with pets off the spinner is the `rays` symbol

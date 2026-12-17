@@ -138,13 +138,8 @@ final class NotchIslandController {
     /// stay hidden on the desktop afterwards.
     var fullScreenWatchTask: Task<Void, Never>?
     var activePollTask: Task<Void, Never>?
-    /// The menu bar's clearance (`+Clearance.swift`): only the latest
-    /// measurement is published, the apps last found with status items
-    /// are the ones the watch reads again, and the watch runs only while
-    /// the Accessibility path does.
-    var clearanceGeneration = 0
-    var statusItemApps: [pid_t] = []
-    var clearanceWatchTask: Task<Void, Never>?
+    /// What is known of the menu bar's own items (`+Clearance.swift`).
+    var clearance = NotchIslandClearance.Memory()
     private var timerTask: Task<Void, Never>?
     private var settleTask: Task<Void, Never>?
     private var revealTask: Task<Void, Never>?
@@ -213,7 +208,7 @@ final class NotchIslandController {
         fullScreenTask = nil
         fullScreenWatchTask = nil
         activePollTask = nil
-        stopClearanceWatch()
+        clearance = NotchIslandClearance.Memory()
         removeClickMonitors()
         removeScrollMonitor()
         // Dropped without a leave: nothing may arm a timer once stopped.
