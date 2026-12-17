@@ -45,7 +45,9 @@ final class CloudSyncTests: XCTestCase {
     }
 
     private var devices: [Device] = []
-    private let now = Date(timeIntervalSince1970: 1_793_000_000)
+    /// Today, on a whole second (the files keep no fractions): a fixed date
+    /// ages past the 30 days after which a day's samples become one.
+    private let now = Date(timeIntervalSince1970: Date().timeIntervalSince1970.rounded(.down))
 
     override func tearDown() {
         for device in devices { device.wipe() }
