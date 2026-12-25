@@ -144,6 +144,10 @@ legacy sentinel if none — rather than each re-deriving it.
   saved) and claims the fetch with an in-flight stamp in the App Group
   (`widget.fetchInFlight.<accountID>`, 60 s), so three widgets for one
   account are one fetch — and one refresh-token rotation — per reload.
+  An instance that finds the stamp waits for what the other saves
+  (`awaitOtherFetch`, checked once a second for up to 20 s) and draws
+  that; until 4.5.1 it drew the stale snapshot until its next reload,
+  after a reset a whole cadence away.
   **Condensed** (`CondensedAccountsView`, its own file; 4.0, variant C
   of three Mike reviewed on 2026-10-21, the vertical-bars one rejected)
   fits six: a header (the app's mark, "All Accounts", the peak badge),

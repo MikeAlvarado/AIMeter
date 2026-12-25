@@ -99,6 +99,44 @@ struct NotificationPreferences {
         defaults.set(reset, forKey: scopedKey("notify.aheadWarned.\(kind.storageKey)"))
     }
 
+    /// A run-out warning scheduled for a window: that window's reset and
+    /// when the warning fires. Once that time has passed the warning went
+    /// out, since only a reschedule takes a pending one back and a
+    /// reschedule first forgets those not yet due
+    /// (`forgetRunOutsNotYetDue`). So a window is known to be warned about
+    /// even once the user tapped or cleared the notice, which then leaves
+    /// Notification Center: until 4.5.1 the next fetch warned again a
+    /// minute later, and every fetch after it until the reset.
+    struct RunOutSchedule: Equatable {
+        let resetsAt: Date
+        let firesAt: Date
+    }
+
+    private var runOutKey: String { scopedKey("notify.runOutAt") }
+
+    private var runOutSchedules: [String: [Double]] {
+        defaults.dictionary(forKey: runOutKey) as? [String: [Double]] ?? [:]
+    }
+
+    func runOutScheduled(for kind: UsageWindow.Kind) -> RunOutSchedule? {
+        guard let pair = runOutSchedules[kind.storageKey], pair.count == 2 else { return nil }
+        return RunOutSchedule(resetsAt: Date(timeIntervalSince1970: pair[0]), firesAt: Date(timeIntervalSince1970: pair[1]))
+    }
+
+    func setRunOutScheduled(_ schedule: RunOutSchedule, for kind: UsageWindow.Kind) {
+        var all = runOutSchedules
+        all[kind.storageKey] = [schedule.resetsAt.timeIntervalSince1970, schedule.firesAt.timeIntervalSince1970]
+        defaults.set(all, forKey: runOutKey)
+    }
+
+    /// The warnings still pending were just taken back: they never went out.
+    func forgetRunOutsNotYetDue(now: Date) {
+        let all = runOutSchedules
+        let kept = all.filter { $0.value.count == 2 && $0.value[1] <= now.timeIntervalSince1970 }
+        guard kept.count != all.count else { return }
+        defaults.set(kept, forKey: runOutKey)
+    }
+
     /// "Remind me before it renews": off by default; the day of the month
     /// the plan is charged (1–31, the month's last day when shorter) and
     /// how many days ahead (1–7), both the user's

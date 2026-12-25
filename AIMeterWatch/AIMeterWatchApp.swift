@@ -26,13 +26,33 @@ final class WatchAppDelegate: NSObject, WKApplicationDelegate {
         WatchStore.scheduleBackgroundRefresh()
     }
 
+    /// The refresh's task completes once the iPhone answered (or
+    /// couldn't): watchOS suspends the app when it completes, and until
+    /// 4.5.1 it completed as the message left, so the reply never landed.
     func handle(_ backgroundTasks: Set<WKRefreshBackgroundTask>) {
         for task in backgroundTasks {
-            if task is WKApplicationRefreshBackgroundTask {
-                WatchStore.shared.requestRefreshIfStale()
-                WatchStore.scheduleBackgroundRefresh()
+            guard task is WKApplicationRefreshBackgroundTask else {
+                task.setTaskCompletedWithSnapshot(false)
+                continue
             }
-            task.setTaskCompletedWithSnapshot(false)
+            WatchStore.scheduleBackgroundRefresh()
+            let finish = CompletionBox(task)
+            Task { @MainActor in
+                WatchStore.shared.requestRefreshIfStale { finish.complete() }
+            }
         }
+    }
+}
+
+/// The task, carried to the main actor and completed once.
+private final class CompletionBox: @unchecked Sendable {
+    private let task: WKRefreshBackgroundTask
+
+    init(_ task: WKRefreshBackgroundTask) {
+        self.task = task
+    }
+
+    func complete() {
+        task.setTaskCompletedWithSnapshot(false)
     }
 }

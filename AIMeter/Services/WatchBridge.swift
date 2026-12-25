@@ -49,10 +49,17 @@ final class WatchBridge: NSObject {
         }
     }
 
+    /// What the Watch shows is the real accounts', never the demo's
+    /// (unless a capture asks for it, `demoReachesWatch`).
+    private var mayReachWatch: Bool {
+        guard let model else { return false }
+        return !model.isDemoMode || Self.demoReachesWatch
+    }
+
     func push() {
-        guard let model, !model.isDemoMode || Self.demoReachesWatch,
+        guard let model, mayReachWatch,
               session.activationState == .activated, session.isPaired, session.isWatchAppInstalled,
-              let payload = try? model.watchPayload, payload != lastSent,
+              let payload = try? model.watchPayload, !payload.sameContent(as: lastSent),
               let context = try? payload.contextDictionary() else { return }
         try? session.updateApplicationContext(context)
         // Only a changed figure is worth a complication's own transfer:
@@ -67,8 +74,13 @@ final class WatchBridge: NSObject {
 }
 
 extension WatchBridge: WCSessionDelegate {
+    /// A (re)activated session or another Watch state: send whole again,
+    /// whatever was sent before (a newly paired Watch has none of it).
     nonisolated func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: (any Error)?) {
-        Task { @MainActor in self.push() }
+        Task { @MainActor in
+            self.lastSent = nil
+            self.push()
+        }
     }
 
     nonisolated func sessionDidBecomeInactive(_ session: WCSession) {}
@@ -79,7 +91,10 @@ extension WatchBridge: WCSessionDelegate {
     }
 
     nonisolated func sessionWatchStateDidChange(_ session: WCSession) {
-        Task { @MainActor in self.push() }
+        Task { @MainActor in
+            self.lastSent = nil
+            self.push()
+        }
     }
 
     /// The Watch asks for fresh figures (its Refresh button, or its own
@@ -92,7 +107,10 @@ extension WatchBridge: WCSessionDelegate {
             if wantsRefresh {
                 await self.model?.refreshAllIfStale()
             }
-            let context = (try? self.model?.watchPayload.contextDictionary()) ?? [:]
+            // Demo mode sends the Watch nothing, the reply included: until
+            // 4.5.1 a Refresh on the Watch pulled the demo's accounts in
+            // over the real ones.
+            let context = self.mayReachWatch ? ((try? self.model?.watchPayload.contextDictionary()) ?? [:]) : [:]
             reply.send(context)
             self.push()
         }

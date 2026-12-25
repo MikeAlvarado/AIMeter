@@ -24,6 +24,32 @@ final class NotificationPreferencesTests: XCTestCase {
         }
     }
 
+    /// A run-out warning is remembered as scheduled; a reschedule forgets
+    /// the ones whose time hasn't come (they were taken back) and keeps
+    /// those that went out, tapped away or not, until the account goes.
+    func testARunOutWarningThatWentOutIsRemembered() {
+        let p = prefs("a")
+        let now = Date(timeIntervalSince1970: 1_793_000_000)
+        let reset = now.addingTimeInterval(3600)
+        let fired = NotificationPreferences.RunOutSchedule(resetsAt: reset, firesAt: now.addingTimeInterval(-60))
+        let pending = NotificationPreferences.RunOutSchedule(resetsAt: reset.addingTimeInterval(86_400), firesAt: now.addingTimeInterval(600))
+        p.setRunOutScheduled(fired, for: .session)
+        p.setRunOutScheduled(pending, for: .weekly)
+        XCTAssertNil(prefs("b").runOutScheduled(for: .session), "another account's")
+
+        p.forgetRunOutsNotYetDue(now: now)
+        XCTAssertEqual(p.runOutScheduled(for: .session), fired)
+        XCTAssertNil(p.runOutScheduled(for: .weekly), "taken back before its time")
+
+        XCTAssertTrue(NotificationScheduler.firedAlready(p.runOutScheduled(for: .session), resetsAt: reset.addingTimeInterval(0.4), now: now))
+        XCTAssertFalse(NotificationScheduler.firedAlready(p.runOutScheduled(for: .session), resetsAt: reset.addingTimeInterval(5 * 3600), now: now), "the next window is a new one")
+        XCTAssertFalse(NotificationScheduler.firedAlready(pending, resetsAt: pending.resetsAt, now: now), "not out yet")
+        XCTAssertFalse(NotificationScheduler.firedAlready(nil, resetsAt: reset, now: now))
+
+        p.clear()
+        XCTAssertNil(p.runOutScheduled(for: .session), "gone with the account")
+    }
+
     func testSmartAlertTogglesRoundTripPerAccount() {
         let a = prefs("a"), b = prefs("b")
         a.setEnabled(true, .runOut)

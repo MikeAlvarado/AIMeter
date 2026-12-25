@@ -51,17 +51,19 @@ final class WatchStore: NSObject {
     }
 
     func apply(_ payload: WatchPayload) {
-        guard let registry, let snapshotStore else { return }
-        payload.apply(registry: registry, snapshots: snapshotStore, defaults: defaults)
+        guard let registry, let snapshotStore,
+              payload.apply(registry: registry, snapshots: snapshotStore, defaults: defaults) else { return }
         reload()
         WidgetCenter.shared.reloadAllTimelines()
     }
 
     /// Asks the iPhone for fresh figures. The reply is a payload; no
     /// reply (the iPhone out of reach) leaves what the Watch has.
-    func requestRefresh() {
+    /// `completion` runs once the answer is in, or there is none.
+    func requestRefresh(completion: (@MainActor () -> Void)? = nil) {
         guard session.activationState == .activated, session.isReachable else {
             requestFailed = true
+            completion?()
             return
         }
         isRequesting = true
@@ -71,18 +73,24 @@ final class WatchStore: NSObject {
                 if let payload { self.apply(payload) }
                 self.isRequesting = false
                 self.requestFailed = false
+                completion?()
             }
         } errorHandler: { _ in
             Task { @MainActor in
                 self.isRequesting = false
                 self.requestFailed = true
+                completion?()
             }
         }
     }
 
-    func requestRefreshIfStale() {
-        guard isStale else { return }
-        requestRefresh()
+    /// `completion` runs at once when nothing is asked.
+    func requestRefreshIfStale(completion: (@MainActor () -> Void)? = nil) {
+        guard isStale else {
+            completion?()
+            return
+        }
+        requestRefresh(completion: completion)
     }
 
     static func scheduleBackgroundRefresh() {

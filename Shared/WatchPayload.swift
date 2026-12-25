@@ -73,12 +73,26 @@ nonisolated struct WatchPayload: Codable, Equatable, Sendable {
 
     // MARK: - The Watch's stores
 
+    /// The same accounts, snapshots and preferences, whenever each was
+    /// sent: what the phone compares with its last send, since `sentAt`
+    /// alone made every payload a new one.
+    func sameContent(as other: WatchPayload?) -> Bool {
+        guard let other else { return false }
+        return accounts == other.accounts && prefs == other.prefs
+    }
+
     /// Everything into the Watch's own App Group, where its views and
     /// complications read it the way the phone's widgets read theirs: the
     /// registry replaced in this order, each account's snapshot saved (or
     /// removed, with those of accounts no longer sent), the preferences
-    /// under their keys.
-    func apply(registry: AccountRegistryStore, snapshots: SnapshotStore, defaults: UserDefaults) {
+    /// under their keys. Only a payload sent after the last one applied:
+    /// the complication's transfers are queued and a refresh's reply can
+    /// be late, so an older one may arrive after a newer context, and
+    /// until 4.5.1 it put the older figures and preferences back. Whether
+    /// it was applied.
+    @discardableResult
+    func apply(registry: AccountRegistryStore, snapshots: SnapshotStore, defaults: UserDefaults) -> Bool {
+        if let last = defaults.object(forKey: Self.receivedAtKey) as? Date, sentAt <= last { return false }
         let before = Set(registry.accounts().map(\.accountID))
         registry.replaceAll(accounts.map { account in
             ConnectedAccount(
@@ -103,5 +117,6 @@ nonisolated struct WatchPayload: Codable, Equatable, Sendable {
         defaults.set(prefs.showCreditsAmount, forKey: Preferences.Keys.showCreditsAmount)
         defaults.set(prefs.usageColors, forKey: Preferences.Keys.usageColors)
         defaults.set(sentAt, forKey: Self.receivedAtKey)
+        return true
     }
 }

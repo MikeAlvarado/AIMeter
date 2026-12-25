@@ -247,9 +247,22 @@ final class UsageModel {
 
     // MARK: - Refresh
 
-    /// Standalone refresh path for the iOS `BGAppRefreshTask`, which runs
-    /// in a context with no live `UsageModel` instance to reuse.
+    /// The iOS `BGAppRefreshTask`'s sweep. Through the live model when the
+    /// process has one (the `App` builds it even for a background launch):
+    /// its per-account guard keeps a sweep that overlaps with another (a
+    /// return to the foreground, the Watch's Refresh) from fetching an
+    /// account twice, which against the same previous snapshot fired each
+    /// near-limit, limit and early-reset alert twice until 4.5.1, and its
+    /// cards and the Watch follow. A Live Activity can't start from the
+    /// background (`Activity.request` refuses, quietly), and a running one
+    /// is updated either way. Standalone, its own `RefreshService` per
+    /// account, with no model, or in demo mode (whose model fetches
+    /// nothing, while the real accounts are still worth keeping fresh).
     static func refreshAllInBackground() async {
+        if let model = AppEnvironment.shared, !model.isDemoMode {
+            await model.refreshAll()
+            return
+        }
         guard let registry = AccountRegistryStore(suiteName: AppConfig.appGroupID) else { return }
         let allAccounts = registry.accounts()
         let label: (ConnectedAccount) -> String? = { allAccounts.count > 1 ? $0.displayName : nil }

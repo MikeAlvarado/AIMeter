@@ -31,12 +31,19 @@ widget already race over; one copy of the login fewer).
   change (`propagateName`), a disconnect, and every widget-visible
   preference change (`PreferencesModel.onWidgetVisibleChange`, set by the
   app's model; the widgets and the Watch never set it). Demo mode sends
-  nothing. The Watch's one message, `[WatchPayload.refreshKey: true]`, is
+  nothing, the reply to a refresh included (an empty one: until 4.5.1 a
+  Refresh on the Watch pulled the demo's accounts in over the real
+  ones). A push is skipped when the accounts, snapshots and preferences
+  are those last sent (`WatchPayload.sameContent`, whatever `sentAt`
+  says), and sent whole again when the session activates or the Watch's
+  state changes (a newly paired Watch has none of it). The Watch's one
+  message, `[WatchPayload.refreshKey: true]`, is
   answered with `refreshAllIfStale()` and a payload; `sendMessage` from
   the Watch launches the iOS app in the background when it isn't running,
   which is what makes the Watch's Refresh work with the iPhone in a
-  pocket. `refreshAllInBackground` (the iOS `BGAppRefreshTask`) does not
-  push: it has no model; the Watch's own background refresh asks.
+  pocket. `refreshAllInBackground` (the iOS `BGAppRefreshTask`) goes
+  through the live model when there is one, whose sweep pushes like any
+  other.
 - **The Watch's side** (`AIMeterWatch/WatchStore.swift`): the payload is
   written into the Watch's own App Group through the same types the
   phone's widgets read (`AccountRegistryStore.replaceAll`,
@@ -45,13 +52,19 @@ widget already race over; one copy of the login fewer).
   with the phone's own code and `WidgetCenter.reloadAllTimelines()`
   shows it. "Only the app writes the registry" holds: on the Watch, the
   Watch app is the app of its container, and it writes only what it was
-  sent. `requestRefresh()` sends the message while the iPhone is
+  sent, and only a payload sent after the last one applied
+  (`WatchPayload.apply` compares `sentAt` with `receivedAtKey`): a
+  queued complication transfer or a late reply can arrive after a newer
+  context, and until 4.5.1 put the older figures and preferences back.
+  `requestRefresh()` sends the message while the iPhone is
   reachable, applies the reply, and otherwise notes the iPhone out of
   reach; the app asks on appearing while what it holds is older than
   `AppConfig.staleAfter` (`requestRefreshIfStale`), and Refresh asks
   regardless; `WatchAppDelegate` schedules a `WKApplicationRefreshBackgroundTask`
   every 30 minutes that asks only while what the Watch holds is older
-  than `AppConfig.staleAfter`.
+  than `AppConfig.staleAfter`, and completes the task once the iPhone
+  answered or couldn't (watchOS suspends the app at completion; until
+  4.5.1 it completed as the message left, and the reply never landed).
 - **The app** (`WatchContentView`): a list with a section per account
   (`ProviderIdentityView` header with the plan pill in its compact form,
   `compactPill`, since the phone's read as tall as the row, and 5 pt of

@@ -72,4 +72,26 @@ final class WatchPayloadTests: XCTestCase {
         XCTAssertFalse(prefs.usageColors)
         XCTAssertEqual(scratch.defaults.object(forKey: WatchPayload.receivedAtKey) as? Date, payload.sentAt)
     }
+
+    /// A payload sent before the last one applied (a queued complication
+    /// transfer, a late reply) changes nothing; the same content sent
+    /// again is no new send.
+    func testAnOlderPayloadArrivingLateIsIgnored() throws {
+        let registry = AccountRegistryStore(userDefaults: scratch.defaults)
+        let snapshots = SnapshotStore(userDefaults: scratch.defaults)
+        var newer = payload
+        newer.sentAt = payload.sentAt.addingTimeInterval(60)
+        newer.prefs.displayMode = DisplayMode.used.rawValue
+        XCTAssertTrue(newer.apply(registry: registry, snapshots: snapshots, defaults: scratch.defaults))
+
+        XCTAssertFalse(payload.apply(registry: registry, snapshots: snapshots, defaults: scratch.defaults))
+        XCTAssertFalse(newer.apply(registry: registry, snapshots: snapshots, defaults: scratch.defaults), "the same one twice")
+        XCTAssertEqual(Preferences.load(from: scratch.defaults).displayMode, .used)
+
+        var resent = newer
+        resent.sentAt = newer.sentAt.addingTimeInterval(300)
+        XCTAssertTrue(resent.sameContent(as: newer))
+        XCTAssertFalse(payload.sameContent(as: newer), "another preference")
+        XCTAssertFalse(payload.sameContent(as: nil))
+    }
 }

@@ -617,9 +617,13 @@ the account silently freezes at its last snapshot.
   updates) and `refreshAllIfStale()` (each account whose own snapshot is
   >60 s old, independently); `BGAppRefreshTask` at the user-selected
   cadence (30 min / 1 h / 3 h, `RefreshCadence`) as a best-effort backstop
-  — `UsageModel.refreshAllInBackground()` is a standalone static path for
-  this (the background task context has no live `UsageModel` instance to
-  reuse), reading the registry and fanning out concurrently the same way.
+  — `UsageModel.refreshAllInBackground()`, which goes through the live
+  model's `refreshAll()` when the process has one (the `App` builds it
+  even for a background launch), so its per-account guard keeps an
+  overlapping sweep from fetching an account twice (which fired the
+  detection alerts twice until 4.5.1) and the cards and the Watch follow;
+  with no model, or in demo mode, a standalone path reading the registry
+  and fanning out concurrently the same way.
 - macOS: `NSBackgroundActivityScheduler` (`UsageModel.rebuildRefreshSchedule`)
   at the cadence, with a 20 % tolerance, for as long as the app runs — which
   now includes running with no visible icons at all. Deliberately *not* a
@@ -797,8 +801,14 @@ the account silently freezes at its last snapshot.
   (per-window run-out warnings fired a lead time before a projected early
   exhaustion — recent-rate projection when history exists, else
   average-rate — once per window: inside the lead time every fetch would
-  schedule another a minute out, so one already in Notification Center
-  for the same reset stands, `NotificationScheduler.warnedAlready`). Both
+  schedule another a minute out, so a window already warned about is
+  not warned again: one whose scheduled time has passed for the same
+  reset, kept per kind in the App Group
+  (`NotificationPreferences.runOutScheduled`, `notify.runOutAt.<accountID>`;
+  a reschedule forgets those not yet due, which it has just taken back),
+  `NotificationScheduler.firedAlready`, or one still in Notification
+  Center, `warnedAlready`; until 4.5.1 only the latter, so a warning
+  tapped or cleared went out again a minute later). Both
   triggers carry their time zone (`NotificationScheduler.triggerComponents(at:)`):
   a date with no zone floats, firing at that clock time wherever the
   device is by then, and a reset is one instant. Four are *immediate, detection-based* (nil trigger,

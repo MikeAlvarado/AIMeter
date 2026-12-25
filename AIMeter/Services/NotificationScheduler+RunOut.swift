@@ -28,6 +28,7 @@ extension NotificationScheduler {
     ) async {
         let center = UNUserNotificationCenter.current()
         await removePending(withPrefix: runOutPrefix + accountID + ".", from: center)
+        preferences.forgetRunOutsNotYetDue(now: now)
 
         guard preferences.runOutWarningsEnabled, await canDeliver() else { return }
         let delivered = await center.deliveredNotifications().map {
@@ -37,7 +38,8 @@ extension NotificationScheduler {
         for (kind, projection) in projections {
             guard projection.runsOutEarly else { continue }
             let identifier = runOutPrefix + accountID + "." + kind.storageKey
-            guard !warnedAlready(delivered, identifier: identifier, resetsAt: projection.resetsAt) else { continue }
+            guard !warnedAlready(delivered, identifier: identifier, resetsAt: projection.resetsAt),
+                  !firedAlready(preferences.runOutScheduled(for: kind), resetsAt: projection.resetsAt, now: now) else { continue }
 
             // Fire a lead time before the projected exhaustion, but never in
             // the past and never after the window has already reset.
@@ -57,8 +59,19 @@ extension NotificationScheduler {
                 content: content,
                 trigger: UNCalendarNotificationTrigger(dateMatching: triggerComponents(at: fireDate), repeats: false)
             )
-            try? await center.add(request)
+            do {
+                try await center.add(request)
+                preferences.setRunOutScheduled(.init(resetsAt: projection.resetsAt, firesAt: fireDate), for: kind)
+            } catch {}
         }
+    }
+
+    /// Whether this window's warning went out already, seen or not: one
+    /// was scheduled for the same reset (give or take a minute, as above)
+    /// and its time has come.
+    static func firedAlready(_ scheduled: NotificationPreferences.RunOutSchedule?, resetsAt: Date, now: Date) -> Bool {
+        guard let scheduled else { return false }
+        return abs(scheduled.resetsAt.timeIntervalSince(resetsAt)) < 60 && scheduled.firesAt <= now
     }
 
     /// Whether this window's warning is already in Notification Center:

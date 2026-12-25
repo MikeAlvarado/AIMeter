@@ -54,11 +54,33 @@ enum WidgetRefresher {
         let stampKey = "widget.fetchInFlight.\(accountID)"
         if let started = defaults?.object(forKey: stampKey) as? Date,
            Date().timeIntervalSince(started) < inFlightWindow {
-            return nil
+            return await awaitOtherFetch(accountID: accountID, stampKey: stampKey, cadence: cadence)
         }
         defaults?.set(Date(), forKey: stampKey)
         defer { defaults?.removeObject(forKey: stampKey) }
         return await fetch(accountID: accountID, previous: current)
+    }
+
+    /// Another instance is fetching this account: wait for what it saves,
+    /// instead of drawing the stale snapshot until this widget's next
+    /// reload (after a reset, a whole cadence away). Until 4.5.1 the
+    /// instance that backed off did just that: two widgets of one account
+    /// reloading a minute after its session reset, one showed the refill
+    /// and the other the old figure for up to three hours. As long as the
+    /// other's request may take (`inFlightWindow` holds it for 60 s, its
+    /// timeout is 15), checked once a second; nil when nothing fresh came.
+    private static func awaitOtherFetch(accountID: String, stampKey: String, cadence: TimeInterval) async -> UsageSnapshot? {
+        let defaults = UserDefaults(suiteName: AppConfig.appGroupID)
+        for _ in 0..<20 {
+            try? await Task.sleep(for: .seconds(1))
+            if let latest = SnapshotStore(suiteName: AppConfig.appGroupID)?.snapshot(for: accountID),
+               !WidgetSchedule.isStale(latest, cadence: cadence, now: Date()) {
+                return latest
+            }
+            // Done without a fresh snapshot (the fetch failed): nothing to wait for.
+            if defaults?.object(forKey: stampKey) == nil { return nil }
+        }
+        return nil
     }
 
     /// Unconditional (modulo the anti-spam floor above) fetch for an
