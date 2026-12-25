@@ -340,7 +340,27 @@
     Accounts tab wider. Every toggle in it is a trailing switch
     (`SettingsSwitchToggleStyle`, `.settingsSwitch`, defined there; the
     Dashboard's navigation stack sets it too, so an account page's
-    toggles match). **General**: the Demo card first while it leads;
+    toggles match). Changing tabs moves one way for every tab (Mike,
+    2026-12-24: "que se vean increíbles y smooth"): the selection changes
+    inside `MacSettingsView.tabSwitch` (`.smooth`, 0.38 s), so SwiftUI
+    animates the window to the new tab's size (a plain change jumps), and
+    the new tab's content comes in on the same curve from clear, a little
+    blurred, 10 pt low and a hair small (`SettingsTabPage`), over the
+    app's background, which never moves (the tabs that draw their own,
+    Accounts and Privacy & data, faded it with the content and showed the
+    window through), and the same background lies still behind the whole
+    tab view, since a selection changed inside an animation makes the tab
+    view fade the new page in whole and the empty window showed through
+    under the toolbar, which read as the bar blinking (recorded at 60 fps),
+    and the toolbar draws the backdrop's top color itself
+    (`settingsToolbarBackground`, on the tab view and every page): left to
+    the system it is glass tinted by the page under it, and for the 0.37 s
+    a new page had none under it the bar went gray and took the color back
+    once it settled (Mike, 2026-12-25); nothing moves under Reduce Motion. Settings opens
+    through the app menu's own "Settings…" item and is ordered in front of
+    every other app (`AppChrome.openSettings`, `bringSettingsForward`),
+    since a click in the island doesn't make AIMeter the active app.
+    **General**: the Demo card first while it leads;
     "Startup" (`StartupSettings`: Open at Login, with a pending-approval
     row and a nudge when the Dock icon is hidden but the login item is
     off), "Updates" (`UpdatesSettings`, `UpdateViews.swift`: "Check for

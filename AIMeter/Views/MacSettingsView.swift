@@ -17,6 +17,7 @@ import UsageKit
 /// (`SettingsSwitchToggleStyle`).
 struct MacSettingsView: View {
     @Environment(UsageModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var tab: Tab = Self.launchTab ?? .general
     /// The account the Accounts tab shows (the first while none is).
     @State private var accountSelection: String?
@@ -50,12 +51,38 @@ struct MacSettingsView: View {
         !model.isDemoMode && Tour.claudeCodePresent
     }
 
+    /// How a tab change moves (Mike, 2026-12-24: the tabs should be
+    /// animated, every one the same and smooth): one curve for all of it.
+    /// The window takes the new tab's size on it, since SwiftUI animates a
+    /// Settings window's resize when the selection changes inside an
+    /// animation (measured: 708 to 388 pt over about 0.4 s, where a plain
+    /// change jumps), and the new tab's content comes in on it at the same
+    /// moment (`SettingsTabPage`). Nothing moves under Reduce Motion.
+    static let tabSwitch: Animation = .smooth(duration: 0.38)
+
+    /// The selection, changed inside `tabSwitch`: the toolbar's tabs set it
+    /// through this binding.
+    private var animatedTab: Binding<Tab> {
+        Binding(
+            get: { tab },
+            set: { next in
+                guard next != tab else { return }
+                if reduceMotion {
+                    tab = next
+                } else {
+                    withAnimation(Self.tabSwitch) { tab = next }
+                }
+            }
+        )
+    }
+
     var body: some View {
-        TabView(selection: $tab) {
+        TabView(selection: animatedTab) {
             page(scrolls: true) { GeneralSettingsPage() }
                 .tabItem { Label("General", systemImage: "gearshape") }
                 .tag(Tab.general)
             MacAccountsSettingsPage(selection: $accountSelection)
+                .settingsTabPage()
                 .tabItem { Label("Accounts", systemImage: "person.crop.circle") }
                 .tag(Tab.accounts)
             page(scrolls: false) { MenuBarSettings() }
@@ -75,9 +102,17 @@ struct MacSettingsView: View {
             }
             PrivacyView(showsDataControls: true)
                 .frame(width: Self.width, height: Self.scrollingHeight)
+                .settingsTabPage()
                 .tabItem { Label("Privacy & data", systemImage: "lock.shield") }
                 .tag(Tab.privacy)
         }
+        // The app's background behind every tab, still: a selection changed
+        // inside an animation makes the tab view fade the whole new page in,
+        // its own background with it, and for those frames the empty window
+        // showed through, darker, right under the toolbar, which read as
+        // the bar blinking (Mike, 2026-12-24; recorded at 60 fps).
+        .background { AppBackground().ignoresSafeArea() }
+        .settingsToolbarBackground()
         .toggleStyle(.settingsSwitch)
     }
 
@@ -88,13 +123,63 @@ struct MacSettingsView: View {
         if scrolls {
             ScrollView { stack }
                 .frame(width: Self.width, height: Self.scrollingHeight)
-                .appBackground()
+                .settingsTabPage()
         } else {
             stack
                 .frame(width: Self.width, alignment: .top)
                 .fixedSize(horizontal: false, vertical: true)
-                .appBackground()
+                .settingsTabPage()
         }
+    }
+}
+
+/// Every tab the same way: its content comes in from clear, a little
+/// blurred, 10 pt low and a hair small, on `MacSettingsView.tabSwitch`,
+/// every time its tab is chosen, over the app's background, which never
+/// moves. Until the background stood still the tabs that draw their own
+/// (Accounts, Privacy & data) faded it with the content and showed the
+/// window through, so they moved differently from the rest. Under Reduce
+/// Motion it is simply there.
+private struct SettingsTabPage: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = false
+
+    func body(content: Content) -> some View {
+        let visible = shown || reduceMotion
+        content
+            .opacity(visible ? 1 : 0)
+            .blur(radius: visible ? 0 : 6)
+            .scaleEffect(visible ? 1 : 0.985, anchor: .top)
+            .offset(y: visible ? 0 : 10)
+            .onAppear {
+                var appearing = Transaction(animation: nil)
+                appearing.disablesAnimations = true
+                withTransaction(appearing) { shown = false }
+                withAnimation(MacSettingsView.tabSwitch) { shown = true }
+            }
+            .onDisappear {
+                var leaving = Transaction(animation: nil)
+                leaving.disablesAnimations = true
+                withTransaction(leaving) { shown = false }
+            }
+            .appBackground()
+            .settingsToolbarBackground()
+    }
+}
+
+private extension View {
+    func settingsTabPage() -> some View { modifier(SettingsTabPage()) }
+
+    /// The toolbar in the backdrop's top color, drawn by the toolbar itself.
+    /// Left to the system, the bar is glass tinted by the page under it,
+    /// and while a tab change brings the new page in there is no page under
+    /// it: the bar went gray and took the color back once the page had
+    /// settled (Mike, 2026-12-25, with the still background already in;
+    /// about 0.37 s of gray at each change, at 60 fps). Set on the tab view and on
+    /// every page, so it holds whichever the window reads.
+    func settingsToolbarBackground() -> some View {
+        toolbarBackground(Theme.backgroundTop, for: .windowToolbar)
+            .toolbarBackground(.visible, for: .windowToolbar)
     }
 }
 
