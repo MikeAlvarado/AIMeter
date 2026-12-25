@@ -41,6 +41,33 @@ final class NotchIslandClearanceTests: XCTestCase {
         XCTAssertEqual(Clearance.availableWing(notch: notch, menusMaxX: 385, statusItemsMinX: 1002, ear: 6), 141)
     }
 
+    /// macOS's privacy indicator, a capsule `MenuBarAgent` draws inside the
+    /// bar as the leftmost item, comes and goes with nothing to announce
+    /// it. These are this Mac's frames on 2026-12-24 (a 33 pt bar), with
+    /// the indicator showing "2": the island's wings had covered its left
+    /// half, the items having been read while it was away.
+    func testThePrivacyIndicatorKeepsItsRoomShownOrNot() {
+        let indicator = CGRect(x: 1020.5, y: 4.5, width: 49, height: 24)
+        let drawnByMenuBar = [
+            CGRect(x: 1085.5, y: 0, width: 22, height: 33),
+            CGRect(x: 1123.5, y: 0, width: 22, height: 33),
+            indicator,
+            CGRect(x: 1344.5, y: 0, width: 147.5, height: 33),
+        ]
+        let found = Clearance.PrivacyIndicator.find(in: drawnByMenuBar, notch: notch, menuBarTop: 0, menuBarHeight: 33)
+        XCTAssertEqual(found, indicator, "the one capsule set inside the bar")
+        XCTAssertNil(Clearance.PrivacyIndicator.find(in: drawnByMenuBar.filter { $0 != indicator }, notch: notch, menuBarTop: 0, menuBarHeight: 33), "every other slot spans the bar")
+        XCTAssertNil(Clearance.PrivacyIndicator.find(in: [indicator], notch: notch, menuBarTop: 1117, menuBarHeight: 33), "another display's bar")
+
+        // Shown: its own edge, with room for a second digit.
+        XCTAssertEqual(Clearance.PrivacyIndicator.spared(statusItemsMinX: 1020.5, indicator: indicator), 1012.5)
+        // Away: where it would come up, 49 pt wide and 16 before the next.
+        let away = Clearance.PrivacyIndicator.spared(statusItemsMinX: 1085.5, indicator: nil)
+        XCTAssertEqual(away, 1019.5)
+        XCTAssertLessThanOrEqual(away!, indicator.minX, "the wings stop short of it before it shows")
+        XCTAssertNil(Clearance.PrivacyIndicator.spared(statusItemsMinX: nil, indicator: nil), "no item on the island's bar")
+    }
+
     func testTheMenusLeftOfTheNotch() {
         let menus = [CGRect(x: 10, y: 0, width: 30, height: 32), CGRect(x: 60, y: 0, width: 80, height: 32), CGRect(x: 470, y: 0, width: 50, height: 32)]
         XCTAssertEqual(Clearance.menusMaxX(menus, notch: notch), 520)

@@ -83,10 +83,16 @@ extension NotchIslandController {
             clearance.itemsUnanswered(now: Date())
             return
         }
+        let minX = NotchIslandClearance.statusItemsMinX(
+            items: slots.map(\.frame), notch: notch, menuBarTop: bar.top, menuBarHeight: bar.height
+        )
+        // macOS's privacy indicator comes and goes with nothing to say so:
+        // its room is kept whether it shows now or not.
+        let indicator = NotchIslandClearance.PrivacyIndicator.find(
+            in: slots.filter(\.drawnByMenuBar).map(\.frame), notch: notch, menuBarTop: bar.top, menuBarHeight: bar.height
+        )
         clearance.readItems(
-            minX: NotchIslandClearance.statusItemsMinX(
-                items: slots.map(\.frame), notch: notch, menuBarTop: bar.top, menuBarHeight: bar.height
-            ),
+            minX: NotchIslandClearance.PrivacyIndicator.spared(statusItemsMinX: minX, indicator: indicator),
             owners: Set(slots.compactMap { NSRunningApplication(processIdentifier: $0.owner)?.clearanceID }),
             running: Set(NSWorkspace.shared.runningApplications.map(\.clearanceID))
         )
@@ -174,6 +180,9 @@ extension NotchIslandController {
     struct StatusItemSlot: Sendable {
         let frame: CGRect
         let owner: pid_t
+        /// No app's item inside: one of the system's own, or its privacy
+        /// indicator.
+        let drawnByMenuBar: Bool
     }
 
     /// Every status item, from the windows of the process that draws them
@@ -189,7 +198,7 @@ extension NotchIslandController {
             let inside = (attribute(kAXChildrenAttribute, of: slot) as? [AXUIElement])?.first
             var owner = agent
             if let inside { AXUIElementGetPid(inside, &owner) }
-            return StatusItemSlot(frame: frame, owner: owner)
+            return StatusItemSlot(frame: frame, owner: owner, drawnByMenuBar: owner == agent)
         }
     }
 

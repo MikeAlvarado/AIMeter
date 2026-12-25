@@ -1326,7 +1326,16 @@ the account silently freezes at its last snapshot.
   launches, one that has one quits, or after 12 h, and everything when the
   island's place changes. Nothing runs on a timer. The price: an item that
   grows on its own (a temperature, a battery's percentage) is noticed at
-  the next of those. Never add a read on a timer or at every app switch
+  the next of those. The one item that comes and goes with nothing to
+  announce it is macOS's own privacy indicator (a capsule with a count,
+  "System & App Protection Override" to the Accessibility API, always
+  the leftmost item, and brought up by a read of ours as much as by any
+  other app's), so its room is always kept
+  (`NotchIslandClearance.PrivacyIndicator`): found in the read, with 8 pt
+  for its count to grow; away, the 66 pt it takes (49 wide and 16 before
+  the next item, measured on macOS 27.3). Until 4.5.1 a read made while
+  it was away let the session's name cover it for hours (Mike,
+  2026-12-24). Never add a read on a timer or at every app switch
   here (`NotchIslandController+Clearance.swift`). On a screen
   without a notch that room is measured from the line down its centre,
   which the drawn row is centred on (`NotchIslandClearance.anchor`), and

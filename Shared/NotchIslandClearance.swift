@@ -58,6 +58,48 @@ enum NotchIslandClearance {
             .min()
     }
 
+    /// macOS 27's privacy indicator ("System & App Protection Override" to
+    /// the Accessibility API, a blue capsule with a count: the apps that
+    /// read another app, used the camera, and so on) comes and goes on its
+    /// own, always as the leftmost status item, with no launch or quit and
+    /// no window of its own to announce it. Read while it is away, the
+    /// items left the island room it then took: the wings covered it, for
+    /// hours, since the items are not read again for nothing (measured
+    /// 2026-12-24, its left half under the session's name). And a read of
+    /// ours is itself what brings it up. So it is always counted: found,
+    /// with room for its count to grow; away, with the room it takes.
+    enum PrivacyIndicator {
+        /// Measured on macOS 27.3: 49 pt wide with one digit, 16 pt
+        /// before the next item, so 65 and a point.
+        static let room: CGFloat = 66
+        /// A count of two digits instead of one.
+        static let growth: CGFloat = 8
+
+        /// The indicator among the items `MenuBarAgent` draws itself (no
+        /// app's item inside the slot): the one capsule set inside the bar,
+        /// where every status item's slot spans its height (measured: 24 pt
+        /// tall, 4.5 below the top of a 33 pt bar). Only on the island's
+        /// bar, right of the notch.
+        static func find(in agentItems: [CGRect], notch: CGRect, menuBarTop: CGFloat, menuBarHeight: CGFloat) -> CGRect? {
+            agentItems.first { item in
+                item.width > 0
+                    && item.height < menuBarHeight - 4
+                    && item.minY > menuBarTop + 1
+                    && item.midY > menuBarTop && item.midY < menuBarTop + menuBarHeight
+                    && item.minX >= notch.maxX - 1
+            }
+        }
+
+        /// The status items' left edge with the indicator counted, shown
+        /// or not; nil stays nil (no item on the island's bar, so nothing
+        /// for it to sit beside).
+        static func spared(statusItemsMinX: CGFloat?, indicator: CGRect?) -> CGFloat? {
+            guard let minX = statusItemsMinX else { return nil }
+            guard let indicator else { return minX - room }
+            return min(minX, indicator.minX) - growth
+        }
+    }
+
     /// The right edge of the open app's menu titles left of the notch (the
     /// frames the Accessibility API reports for its menu bar's items); nil
     /// with none there.
