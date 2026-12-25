@@ -3,20 +3,23 @@ import SwiftUI
 import UIKit
 #endif
 
-/// "Send feedback": a new issue in the project's repository, with the
-/// version and the system already in its text. GitHub rather than mail,
-/// so no address lives in the app and nothing is sent until the user
-/// posts it there.
+/// "Send feedback": an email to the developer, with the version and the
+/// system already under it, opened in the user's own mail app; nothing is
+/// sent until they send it. Most people who use AIMeter have no GitHub
+/// account (Mike, 2026-12-25), so mail leads; a device with no mail app
+/// gets the new-issue page instead, as the row opened until 4.5.2.
 struct FeedbackSettings: View {
     @Environment(\.openURL) private var openURL
 
     var body: some View {
         Card {
             Button {
-                openURL(Self.issueURL())
+                openURL(Self.mailURL()) { accepted in
+                    if !accepted { openURL(Self.issueURL()) }
+                }
             } label: {
                 HStack(spacing: 12) {
-                    Image(systemName: "bubble.left.and.exclamationmark.bubble.right")
+                    Image(systemName: "envelope")
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(Theme.accent)
                         .frame(width: 28, height: 28)
@@ -33,13 +36,30 @@ struct FeedbackSettings: View {
             }
             .buttonStyle(.plain)
         }
-        SectionFootnote(text: String(localized: "Opens a new issue in the project's GitHub repository with your AIMeter version and system already filled in. Nothing is sent until you post it there."))
+        SectionFootnote(text: String(localized: "Opens an email to \(Self.address) with your AIMeter version and system already filled in. Nothing is sent until you send it.", comment: "Settings: the footnote under the Send feedback row. The placeholder is the developer's email address."))
+    }
+
+    /// Where feedback goes: the same address the website's support page
+    /// and App Store Connect give.
+    static let address = "miguel_l06@hotmail.com"
+
+    /// The email: a subject that says what it is, and under room to write,
+    /// what every report needs and nobody thinks to say.
+    static func mailURL(version: String = runningVersion, system: String = runningSystem) -> URL {
+        var components = URLComponents()
+        components.scheme = "mailto"
+        components.path = address
+        components.queryItems = [
+            URLQueryItem(name: "subject", value: "AIMeter feedback"),
+            URLQueryItem(name: "body", value: "\n\n\nAIMeter \(version), \(system)"),
+        ]
+        return components.url ?? URL(string: "mailto:\(address)")!
     }
 
     static let newIssueURL = URL(string: "https://github.com/MikeAlvarado/AIMeter/issues/new")!
 
-    /// The new issue's text: what every report needs and nobody thinks to
-    /// say, left for the user to write under.
+    /// The fallback with no mail app: a new issue whose text carries the
+    /// same, left for the user to write under.
     static func issueURL(version: String = runningVersion, system: String = runningSystem) -> URL {
         var components = URLComponents(url: newIssueURL, resolvingAgainstBaseURL: false)!
         components.queryItems = [URLQueryItem(name: "body", value: "AIMeter \(version), \(system)\n\n")]

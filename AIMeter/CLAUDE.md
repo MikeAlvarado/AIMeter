@@ -328,9 +328,13 @@
     destination is picked; see "Usage history" in the repo-root CLAUDE.md
     for the file) and the "Privacy & data" link) and **About** ("Show the
     tour", `TourSettings`, see "Tour" below; "Send feedback",
-    `FeedbackSettings`: a new issue in the project's GitHub repository
-    with the running version and system already in its text, nothing sent
-    until the user posts it; "Open Source", the GitHub mark, the
+    `FeedbackSettings`: an email to the developer
+    (`FeedbackSettings.address`, the support address the website and App
+    Store Connect give) in the user's own mail app, the running version
+    and system already under it and the address in the footnote, nothing
+    sent until the user sends it; a device with no mail app gets a new
+    issue in the project's GitHub repository instead, as the row opened
+    until 4.5.2; "Open Source", the GitHub mark, the
     repository; and, for a connected install, the "Demo mode" card).
   - **macOS** (`MacSettingsView`, the Settings scene): at most six
     toolbar tabs (seven didn't fit in French or German, and "This Mac"

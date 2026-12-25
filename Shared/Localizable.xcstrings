@@ -7798,49 +7798,49 @@
         }
       }
     },
-    "Opens a new issue in the project's GitHub repository with your AIMeter version and system already filled in. Nothing is sent until you post it there." : {
-      "comment" : "Settings: the footnote under the Send feedback row.",
+    "Opens an email to %@ with your AIMeter version and system already filled in. Nothing is sent until you send it." : {
+      "comment" : "Settings: the footnote under the Send feedback row. The placeholder is the developer's email address.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öffnet ein neues Issue im GitHub-Repository des Projekts, mit deiner AIMeter-Version und deinem System bereits eingetragen. Nichts wird gesendet, bis du es dort veröffentlichst."
+            "value" : "Öffnet eine E-Mail an %@, mit deiner AIMeter-Version und deinem System bereits eingetragen. Nichts wird gesendet, bis du sie abschickst."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre un issue nuevo en el repositorio del proyecto en GitHub, con tu versión de AIMeter y tu sistema ya puestos. No se envía nada hasta que lo publiques allí."
+            "value" : "Abre un correo a %@ con tu versión de AIMeter y tu sistema ya puestos. No se envía nada hasta que tú lo envíes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvre un nouveau ticket dans le dépôt GitHub du projet, avec votre version d'AIMeter et votre système déjà renseignés. Rien n'est envoyé tant que vous ne le publiez pas là-bas."
+            "value" : "Ouvre un e-mail à %@, avec votre version d'AIMeter et votre système déjà renseignés. Rien n'est envoyé tant que vous ne l'envoyez pas."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "プロジェクトの GitHub リポジトリに新しい Issue を開きます。AIMeter のバージョンとシステムはあらかじめ入力されています。そこで投稿するまで何も送信されません。"
+            "value" : "%@ 宛てのメールを開きます。AIMeter のバージョンとシステムはあらかじめ入力されています。あなたが送信するまで何も送られません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "프로젝트의 GitHub 저장소에 새 이슈를 엽니다. AIMeter 버전과 시스템은 미리 채워져 있습니다. 거기서 게시하기 전까지는 아무것도 전송되지 않습니다."
+            "value" : "%@ 주소로 보낼 이메일을 엽니다. AIMeter 버전과 시스템은 미리 채워져 있습니다. 직접 보내기 전까지는 아무것도 전송되지 않습니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre uma nova issue no repositório do projeto no GitHub, com a sua versão do AIMeter e o seu sistema já preenchidos. Nada é enviado até você publicar lá."
+            "value" : "Abre um e-mail para %@, com a sua versão do AIMeter e o seu sistema já preenchidos. Nada é enviado até você enviar."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在项目的 GitHub 仓库中新建一个 issue，并已填好你的 AIMeter 版本和系统。在你那里发布之前不会发送任何内容。"
+            "value" : "打开一封发往 %@ 的邮件，并已填好你的 AIMeter 版本和系统。在你发送之前不会发送任何内容。"
           }
         }
       }

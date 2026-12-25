@@ -2253,7 +2253,7 @@ key exactly (`%@`, `%lld`, `%%`, positional `%1$@` when reordered).
   grouped reset line, which window leads an account card
   (`AccountCardLayoutTests`), today's share of a long window and another
   account's room (`UsageInsightsTests`), `UsageFormatting` (the date a far reset shows included), the
-  feedback row's issue link (`FeedbackSettingsTests`),
+  feedback row's email and its issue link (`FeedbackSettingsTests`),
   `UsageSnapshot.glanceOptions`, the three families in the catalog and
   what a `ProviderLogin` is of, the slots and glance surfaces of an
   account with no session (Copilot's quotas, Codex Free's month) and the
