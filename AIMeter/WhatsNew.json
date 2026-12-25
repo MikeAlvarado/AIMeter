@@ -1,6 +1,60 @@
 {
   "releases": [
     {
+      "version": "4.5.2",
+      "items": [
+        {
+          "symbol": "envelope",
+          "title": {
+            "en": "Feedback by email",
+            "es": "Comentarios por correo",
+            "de": "Feedback per E-Mail",
+            "fr": "Commentaires par e-mail",
+            "ja": "メールでフィードバック",
+            "ko": "이메일로 피드백",
+            "pt-BR": "Feedback por e-mail",
+            "zh-Hans": "通过邮件发送反馈"
+          },
+          "detail": {
+            "en": "Send feedback now opens an email to the developer with your AIMeter version and system already filled in. Nothing is sent until you send it.",
+            "es": "Enviar comentarios ahora abre un correo al desarrollador con tu versión de AIMeter y tu sistema ya puestos. No se envía nada hasta que tú lo envíes.",
+            "de": "Feedback senden öffnet jetzt eine E-Mail an den Entwickler, mit deiner AIMeter-Version und deinem System bereits eingetragen. Nichts wird gesendet, bis du sie abschickst.",
+            "fr": "Envoyer des commentaires ouvre désormais un e-mail au développeur, avec votre version d’AIMeter et votre système déjà renseignés. Rien n’est envoyé tant que vous ne l’envoyez pas.",
+            "ja": "「フィードバックを送信」で、AIMeterのバージョンとシステムがあらかじめ入力された開発者宛てのメールが開くようになりました。あなたが送信するまで何も送られません。",
+            "ko": "이제 피드백 보내기를 누르면 AIMeter 버전과 시스템이 미리 채워진 개발자 앞 이메일이 열립니다. 직접 보내기 전까지는 아무것도 전송되지 않습니다.",
+            "pt-BR": "Enviar feedback agora abre um e-mail para o desenvolvedor, com a sua versão do AIMeter e o seu sistema já preenchidos. Nada é enviado até você enviar.",
+            "zh-Hans": "“发送反馈”现在会打开一封发给开发者的邮件，并已填好你的 AIMeter 版本和系统。在你发送之前不会发送任何内容。"
+          }
+        },
+        {
+          "symbol": "gearshape",
+          "platforms": [
+            "macOS"
+          ],
+          "title": {
+            "en": "Smoother Settings",
+            "es": "Ajustes más suaves",
+            "de": "Flüssigere Einstellungen",
+            "fr": "Des Réglages plus fluides",
+            "ja": "より滑らかな設定",
+            "ko": "더 부드러운 설정",
+            "pt-BR": "Ajustes mais suaves",
+            "zh-Hans": "更流畅的设置"
+          },
+          "detail": {
+            "en": "Every Settings tab now comes in the same smooth way, and the bar at the top keeps its color while it does. The Settings button at the bottom of the island works again and opens Settings in front of every other app.",
+            "es": "Cada pestaña de Ajustes ahora entra de la misma forma suave, y la barra de arriba conserva su color mientras tanto. El botón de Ajustes abajo en la isla vuelve a funcionar y abre Ajustes delante de cualquier otra app.",
+            "de": "Jeder Tab der Einstellungen erscheint jetzt gleich flüssig, und die Leiste oben behält dabei ihre Farbe. Die Taste Einstellungen unten in der Insel funktioniert wieder und öffnet die Einstellungen vor allen anderen Apps.",
+            "fr": "Chaque onglet des Réglages arrive désormais de la même façon fluide, et la barre du haut garde sa couleur pendant ce temps. Le bouton Réglages en bas de l’îlot fonctionne de nouveau et ouvre les Réglages devant toutes les autres apps.",
+            "ja": "設定のどのタブも同じように滑らかに切り替わり、その間も上部のバーの色が変わりません。アイランド下部の設定ボタンが再び使えるようになり、ほかのどのアプリよりも手前に設定を開きます。",
+            "ko": "설정의 모든 탭이 이제 같은 방식으로 부드럽게 전환되고, 그동안 위쪽 막대의 색이 바뀌지 않습니다. 아일랜드 하단의 설정 버튼이 다시 작동하며, 다른 모든 앱보다 앞에 설정을 엽니다.",
+            "pt-BR": "Cada aba dos Ajustes agora entra do mesmo jeito suave, e a barra de cima mantém a cor enquanto isso. O botão Ajustes no rodapé da ilha volta a funcionar e abre os Ajustes na frente de todos os outros apps.",
+            "zh-Hans": "设置的每个标签页现在都以同样流畅的方式切换，切换时顶部的栏保持颜色不变。岛底部的设置按钮重新可用，并会在所有其他 App 之前打开设置。"
+          }
+        }
+      ]
+    },
+    {
       "version": "4.5.1",
       "items": [
         {
