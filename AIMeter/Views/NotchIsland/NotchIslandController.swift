@@ -240,6 +240,17 @@ final class NotchIslandController {
     /// arms the timer it asks for and hands the view the level it lands
     /// on (the view animates it).
     func handle(_ event: NotchIslandInteraction.Event) {
+        // SwiftUI's hover reports a leave the pointer never made right after
+        // the slab changes size (measured on macOS 27, 2026-12-24: opened
+        // with a click and the pointer still, "left" came 50 ms later and
+        // the island closed under it, the footer's Settings with it). So
+        // the leave is checked against where the pointer is, and looked at
+        // again while it is still on the slab, until it really goes or
+        // hover says it is back.
+        if event == .leaveElapsed, interaction.level > .collapsed, pointerIsOnSlab {
+            armTimer()
+            return
+        }
         let before = interaction.level
         switch event {
         case .entered, .tapped:
@@ -390,11 +401,18 @@ final class NotchIslandController {
     }
 
     private func clicked(at location: NSPoint) {
-        guard interaction.level > .collapsed, let panel, let hosting else { return }
-        let local = hosting.convert(panel.convertPoint(fromScreen: location), from: nil)
-        guard !hosting.slabContains(local) else { return }
+        guard interaction.level > .collapsed, !isOnSlab(location) else { return }
         handle(.clickedOutside)
     }
+
+    /// Whether `location` (screen coordinates) is on the slab as reported.
+    private func isOnSlab(_ location: NSPoint) -> Bool {
+        guard let panel, let hosting else { return false }
+        return hosting.slabContains(hosting.convert(panel.convertPoint(fromScreen: location), from: nil))
+    }
+
+    /// Whether the pointer is on the slab right now.
+    private var pointerIsOnSlab: Bool { isOnSlab(NSEvent.mouseLocation) }
 
     // MARK: - Reveal
 

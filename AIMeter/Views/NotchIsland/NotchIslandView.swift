@@ -18,6 +18,11 @@ struct NotchIslandRoot: View {
     @Environment(PreferencesModel.self) private var prefs
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var now = Date()
+    /// Bumped to read the slab's frame again (`remeasureDelays`).
+    @State private var remeasure = 0
+    /// When the slab is read again after a change of level: as the
+    /// spring lands, and once more after it, for content measured late.
+    private static let remeasureDelays: [Duration] = [.milliseconds(250), .milliseconds(700)]
 
     /// Inset around the reveal caption.
     static let captionPadding: CGFloat = 16
@@ -143,6 +148,29 @@ struct NotchIslandRoot: View {
             proxy.frame(in: .named(Self.rootSpace))
         } action: { frame in
             actions.slabChanged(frame)
+        }
+        // And again once a change of level has settled: after a click
+        // from the peek, the growth of the open body (its accounts, then
+        // the sessions' card) reached neither `onGeometryChange` nor a
+        // `GeometryReader`'s `onChange` on macOS 27 (measured 2026-12-24:
+        // 600 × 225 reported, 600 × 504 drawn), so the footer counted as
+        // outside the island: moving to Settings closed it before the
+        // click, which then fell through to the window behind. A read
+        // keyed to `remeasure` runs whenever it changes, whatever the
+        // layout reported.
+        .background {
+            GeometryReader { proxy in
+                Color.clear.onChange(of: SlabReading(frame: proxy.frame(in: .named(Self.rootSpace)), pass: remeasure)) { _, reading in
+                    actions.slabChanged(reading.frame)
+                }
+            }
+        }
+        .task(id: state.level) {
+            for delay in Self.remeasureDelays {
+                try? await Task.sleep(for: delay)
+                guard !Task.isCancelled else { return }
+                remeasure &+= 1
+            }
         }
     }
 
@@ -309,5 +337,11 @@ extension NotchIslandModel {
             now: now
         )
     }
+}
+/// The slab's frame and the pass it was read on, so a new pass reports it
+/// even unchanged.
+private struct SlabReading: Equatable {
+    let frame: CGRect
+    let pass: Int
 }
 #endif

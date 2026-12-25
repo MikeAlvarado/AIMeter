@@ -103,6 +103,7 @@ struct MenuBarView: View {
                 PopoverMenuItem("Settings…", shortcut: "⌘,") {
                     openSettings()
                     NSApp.activate(ignoringOtherApps: true)
+                    AppChrome.bringSettingsForward()
                     AppChrome.closeMenuBarPopover()
                 }
                 .keyboardShortcut(",", modifiers: .command)

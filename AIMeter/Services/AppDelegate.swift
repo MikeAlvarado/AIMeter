@@ -211,7 +211,7 @@ enum AppChrome {
         // Prefer an existing window: ordering it front keeps the user's
         // place instead of building a second one beside it.
         if let existing = dashboardWindows.first {
-            existing.makeKeyAndOrderFront(nil)
+            bringForward(existing)
         } else if let openDashboard {
             openDashboard()
         } else {
@@ -260,15 +260,59 @@ enum AppChrome {
 
     static func openSettings() {
         closeMenuBarPopover()
-        if let openSettingsAction {
-            openSettingsAction()
-        } else {
-            // The `showSettingsWindow:` selector this used to fall back on
-            // does nothing since macOS 14 ("Please use SettingsLink").
-            pendingSettings = true
-            summonDashboardScene(forDashboard: false)
-        }
         NSApp.activate(ignoringOtherApps: true)
+        // The app menu's own "Settings…" first, which SwiftUI adds for the
+        // Settings scene and which answers whether or not the Dashboard
+        // scene (and the `openSettings` it hands over) ever appeared;
+        // measured on 2026-12-24 opening Settings with the Dashboard
+        // closed. Then the scene's action, then the reopen.
+        if !performSettingsMenuItem() {
+            if let openSettingsAction {
+                openSettingsAction()
+            } else {
+                // The `showSettingsWindow:` selector this used to fall back on
+                // does nothing since macOS 14 ("Please use SettingsLink").
+                pendingSettings = true
+                summonDashboardScene(forDashboard: false)
+            }
+        }
+        bringSettingsForward()
+    }
+
+    /// Runs the app menu's "Settings…" (⌘,), which SwiftUI adds for the
+    /// Settings scene; false when the menu has none.
+    private static func performSettingsMenuItem() -> Bool {
+        guard let appMenu = NSApp.mainMenu?.items.first?.submenu,
+              let index = appMenu.items.firstIndex(where: {
+                  $0.keyEquivalent == "," && $0.keyEquivalentModifierMask.intersection(.deviceIndependentFlagsMask) == .command
+              }) else { return false }
+        appMenu.performActionForItem(at: index)
+        return true
+    }
+
+    /// Settings in front of every other app's windows. From the island (a
+    /// panel that never activates the app) the activation above is only a
+    /// request macOS may turn down, and a Settings window already open sat
+    /// under the app in front (measured 2026-12-24: 540 × 708 pt, under
+    /// the frontmost app's window), so with the island closing on the way
+    /// nothing seemed to happen. SwiftUI makes the window a moment after
+    /// it is asked for, so it is looked for over half a second.
+    static func bringSettingsForward(attempt: Int = 0) {
+        if let window = NSApp.windows.first(where: { $0.isSettingsWindow && $0.isVisible }) {
+            bringForward(window)
+            return
+        }
+        guard attempt < 10 else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { bringSettingsForward(attempt: attempt + 1) }
+    }
+
+    /// `window` above every other app's, and key: `orderFrontRegardless`
+    /// orders it front even while macOS hasn't made AIMeter the active app
+    /// yet, which a click in the island or the popover doesn't do.
+    static func bringForward(_ window: NSWindow) {
+        NSApp.activate()
+        window.orderFrontRegardless()
+        window.makeKeyAndOrderFront(nil)
     }
 
     static var pendingSettings = false
@@ -458,6 +502,14 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
         willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
         notification.request.identifier.hasPrefix(AppUpdater.notificationPrefix) ? [.banner, .list] : []
+    }
+}
+
+private extension NSWindow {
+    /// SwiftUI's Settings scene names its window
+    /// `com_apple_SwiftUI_Settings_window`.
+    var isSettingsWindow: Bool {
+        identifier?.rawValue.localizedCaseInsensitiveContains("settings") == true
     }
 }
 #endif

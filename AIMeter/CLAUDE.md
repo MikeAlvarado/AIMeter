@@ -869,7 +869,16 @@
     transparent window only receives the cursor over painted pixels
     anyway, which is why there is no slack beyond the notch: a hover
     region wider than the slab would have to be painted, and painted
-    pixels take clicks from the menu titles beside the notch. On a
+    pixels take clicks from the menu titles beside the notch. That hover
+    reports a leave the pointer never made right after the slab changes
+    size, so a leave is checked against where the pointer is and looked at
+    again while it is still on the slab (`NotchIslandController.handle`,
+    `pointerIsOnSlab`), and the slab's frame is read again 250 and 700 ms
+    after each change of level (`remeasure`), since after a click from the
+    peek the open body's growth reached no geometry callback (measured on
+    macOS 27, 2026-12-24: 600 × 225 reported, 600 × 504 drawn): until
+    4.5.2 the footer counted as outside, so moving to Settings closed the
+    island before the click and the click fell through. On a
     screen without a notch the controller tracks the pointer instead
     (`NotchIslandController+Pointer.swift`): a global and a local
     `mouseMoved` monitor (no permission), plus a 20 Hz poll only while
