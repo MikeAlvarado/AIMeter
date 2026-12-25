@@ -289,7 +289,8 @@ on 2026-10-14 over every log on the development Mac (Claude Code
   turn, the `idle_prompt` notification ends one the log missed, and
   `SessionEnd` drops the session. `Stop` does not fire on a user
   interrupt, and nothing fires when a prompt is answered: the asking
-  agent's next record says it. `SubagentStop` is not used (it also fires
+  agent's next record says it, unless the app answered it itself
+  (`ClaudeCodeSessionTracker.answered`, the session moved on at once). `SubagentStop` is not used (it also fires
   for Claude Code's own internal agents after a turn).
 - Answering from the island (the app's answering mode, see "Claude Code
   sessions" in the repo-root CLAUDE.md): a synchronous

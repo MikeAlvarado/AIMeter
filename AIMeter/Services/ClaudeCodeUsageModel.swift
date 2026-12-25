@@ -97,16 +97,23 @@ final class ClaudeCodeUsageModel {
     func rescan() {
         guard scanTask == nil else { return }
         isScanning = true
-        scanTask = Task {
+        let task = Task {
             await scan()
-            scanTask = nil
+            // Only this scan's own handle: turned off and on meanwhile,
+            // another one may be under way.
+            if !Task.isCancelled { scanTask = nil }
         }
+        scanTask = task
     }
 
-    /// The scan itself, awaited by the tests.
+    /// The scan itself, awaited by the tests. One that lands after the
+    /// feature went off (the reader's scan can't be interrupted) is
+    /// dropped: until 4.5.1 it put the logs' totals back in memory after
+    /// "off" had cleared them.
     func scan() async {
         isScanning = true
         let result = await reader.scan()
+        guard enabled, !Task.isCancelled else { return }
         ledger = result
         isScanning = false
     }

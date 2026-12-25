@@ -104,7 +104,8 @@ final class ClaudeSessionMonitor {
         self.watcher = watcher
         let listener = ClaudeHookListener(
             deliver: { [weak self] event, pid in self?.apply(event, pid: pid) },
-            ask: { [weak self] request, pid, ticket in self?.receive(request, pid: pid, ticket: ticket) }
+            ask: { [weak self] request, pid, ticket in self?.receive(request, pid: pid, ticket: ticket) },
+            gone: { [weak self] ticket in self?.hookGone(ticket) }
         )
         listener.start()
         self.listener = listener
@@ -181,6 +182,15 @@ final class ClaudeSessionMonitor {
                 tracker.apply(record, fileSessionID: batch.sessionID, agentID: batch.agentID, now: now)
             }
         }
+        settle(after: before, now: now)
+    }
+
+    /// The island answered `ask`: the session moves on now, not when its
+    /// log next says so (`ClaudeCodeSessionTracker.answered`).
+    func applyAnswer(to ask: ClaudeCodePermissionAsk, stops: Bool) {
+        let before = tracker.sessions
+        let now = Date()
+        tracker.answered(ask.sessionId, agentID: ask.agentId, stops: stops, now: now)
         settle(after: before, now: now)
     }
 

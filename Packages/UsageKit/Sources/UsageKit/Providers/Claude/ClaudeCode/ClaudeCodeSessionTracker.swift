@@ -99,15 +99,46 @@ public struct ClaudeCodeSessionTracker: Sendable {
         sessions[id] = session
     }
 
-    /// What to show at `now`: sessions working or waiting (unless silent
-    /// for `staleAfter`, which only a crash or a closed app leaves behind,
-    /// since a working session writes as it goes), then those that
+    /// The app answered the prompt `agentID` opened in `id` (through the
+    /// hook, "Answer from the island"): allowed or denied, the turn goes on
+    /// (the tool runs, or the model hears the denial); stopped, it ends.
+    /// The log only says so when the agent writes again, which a long tool
+    /// doesn't do until it finishes: until 4.5.1 an approved `npm test`
+    /// kept the session "Needs permission", its pet shaking, for as long as
+    /// the tests ran.
+    public mutating func answered(_ id: String, agentID: String?, stops: Bool, now: Date) {
+        guard var session = sessions[id] else { return }
+        if stops {
+            session.finish(at: now)
+        } else {
+            session.permissionRequests[agentID ?? ""] = nil
+            if session.permissionRequests.isEmpty, case .needsPermission = session.state {
+                session.work(at: now)
+            }
+        }
+        session.lastActivity = max(session.lastActivity, now)
+        sessions[id] = session
+    }
+
+    /// What to show at `now`: sessions working (unless silent for
+    /// `staleAfter`, which only a crash or a closed app leaves behind,
+    /// since a working session writes as it goes) or waiting for a prompt
+    /// (unless silent for `askingStaleAfter`: a session waiting is silent by
+    /// nature, and until 4.5.1 one the user had left for 35 minutes was
+    /// gone from the island just when it needed them), then those that
     /// finished within `finishedFor`. The active ones by the start of
     /// their turn and the finished ones by when, newest first, so a row
     /// moves only when its session starts a turn or ends one.
-    public func visible(now: Date, finishedFor: TimeInterval = 600, staleAfter: TimeInterval = 1800) -> [ClaudeCodeSessionActivity] {
+    public func visible(
+        now: Date, finishedFor: TimeInterval = 600, staleAfter: TimeInterval = 1800, askingStaleAfter: TimeInterval = 8 * 3600
+    ) -> [ClaudeCodeSessionActivity] {
         let active = sessions.values
-            .filter { $0.isActive && now.timeIntervalSince($0.lastActivity) < staleAfter }
+            .filter { session in
+                guard session.isActive else { return false }
+                let limit: TimeInterval
+                if case .needsPermission = session.state { limit = askingStaleAfter } else { limit = staleAfter }
+                return now.timeIntervalSince(session.lastActivity) < limit
+            }
             .sorted { ($0.workingSince ?? .distantPast, $0.id) > ($1.workingSince ?? .distantPast, $1.id) }
         let finished = sessions.values
             .filter { session in

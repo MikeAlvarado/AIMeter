@@ -43,6 +43,18 @@ extension ClaudeSessionMonitor {
     private func answer(_ session: String, with answer: ClaudeHookListener.Answer) {
         guard let ask = asks.removeValue(forKey: session) else { return }
         listener?.answer(ask.ticket, with: answer)
+        applyAnswer(to: ask.request, stops: answer == .stop)
+    }
+
+    /// The hook behind an ask ended without the island's answer: answered
+    /// in Claude Code, or timed out (its 600 s) with Claude Code's own
+    /// prompt still open. Either way the island can no longer answer it, so
+    /// its buttons go; whether the session still waits, its log says.
+    /// Until 4.5.1 they stayed, and an Approve after the timeout went
+    /// nowhere while the user believed it had.
+    func hookGone(_ ticket: ClaudeHookListener.Ticket) {
+        guard let id = asks.first(where: { $0.value.ticket == ticket })?.key else { return }
+        asks[id] = nil
     }
 
     /// Lets Claude Code's own prompts decide every open request.

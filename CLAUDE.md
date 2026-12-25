@@ -1244,7 +1244,18 @@ the account silently freezes at its last snapshot.
     Deny reached the session as "Denied from AIMeter." A hook that prints nothing (AIMeter closed,
     the prompt answered in Claude Code, which the log then shows and the
     monitor answers the connection empty) leaves Claude Code to decide,
-    so a closed AIMeter changes nothing. Only that request's tool, and
+    so a closed AIMeter changes nothing. An answer from the island moves
+    the session on at once (`ClaudeCodeSessionTracker.answered`: allowed
+    or denied, working; stopped, finished), since the log says so only
+    when the agent writes again, which an approved tool that runs for
+    minutes doesn't do until it ends. A hook that ends with no answer
+    from the island (answered in Claude Code, or its 600 s timeout with
+    Claude Code's prompt still open) takes the island's buttons away
+    (`ClaudeSessionMonitor.hookGone`): the listener keeps a read waiting
+    on the connection, since one whose request is read stays `ready`
+    when curl goes (measured with the real hook command on 2026-12-24:
+    the read completes the moment curl exits, and not before), and
+    until 4.5.1 an Approve after the timeout answered no one. Only that request's tool, and
     the one field of its input that says what it does (a command, a file,
     an address, `ClaudeCodePermissionAsk`), is decoded, held while the
     prompt is open and never kept. The hooks add what the log can't say: a permission
@@ -1447,7 +1458,9 @@ the account silently freezes at its last snapshot.
   Claude Work, both answer `claude://`, so the link goes to the one the
   folder names; measured on 2026-10-23); a session from a terminal comes
   forward through the first app among its Claude Code process's
-  ancestors. While a session works, the peek names its step instead of
+  ancestors. The records are read when a session shown has none and no
+  read has looked for it yet, at most every 10 s, one asked for sooner
+  run once they have passed. While a session works, the peek names its step instead of
   "Working for 3m", in a fixed width so the island keeps its size, each
   new step rolling in from below, and every row says it too ("Editing ·
   3m"). In demo mode, whose sessions carry fabricated steps
@@ -1455,7 +1468,9 @@ the account silently freezes at its last snapshot.
   (`claudeSessionAsks`: Bash, "npm run db:migrate"), Approve, Deny and
   Stop act on the demo's sessions (`DemoSessions`) and never reach Claude
   Code; "Open in" doesn't show there. A "working" session silent for 30 minutes is
-  dropped as a crash. While the hooks aren't installed the section ends
+  dropped as a crash; one waiting for a permission prompt, which is
+  silent by nature, after 8 hours (until 4.5.1 also after 30 minutes,
+  gone from the island just when it needed the user). While the hooks aren't installed the section ends
   with a one-line invitation (Install, or "Not now":
   `claudeSessionsHooksDismissed`). An optional "needs you" notification
   (`claudeSessionsNotify`, off by default, `claudesession.`

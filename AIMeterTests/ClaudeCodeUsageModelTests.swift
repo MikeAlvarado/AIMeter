@@ -50,6 +50,16 @@ final class ClaudeCodeUsageModelTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: index.path), "off forgets the index")
     }
 
+    /// A scan that lands after the feature went off (the reader's can't be
+    /// interrupted) puts nothing back in memory.
+    func testAScanLandingAfterOffIsDropped() async {
+        let model = ClaudeCodeUsageModel(root: root, indexURL: index, enabled: true)
+        model.setEnabled(false)
+        await model.scan()
+        XCTAssertEqual(model.aggregate(.all).messages, 0)
+        XCTAssertNil(model.menuBarLine())
+    }
+
     func testTokenFormatting() {
         XCTAssertEqual(UsageFormatting.tokens(840), "840")
         XCTAssertEqual(UsageFormatting.tokens(9_999), "9,999")

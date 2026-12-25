@@ -36,6 +36,7 @@ nonisolated final class ClaudeHookListener: @unchecked Sendable {
 
     private let deliver: @MainActor (ClaudeCodeHookEvent, Int32?) -> Void
     private let ask: @MainActor (ClaudeCodePermissionAsk, Int32?, Ticket) -> Void
+    private let gone: @MainActor (Ticket) -> Void
     private let queue = DispatchQueue(label: "com.mikealvarado.aimeter.claude-hooks", qos: .utility)
     private var listener: NWListener?
     /// Touched on `queue` only.
@@ -44,10 +45,12 @@ nonisolated final class ClaudeHookListener: @unchecked Sendable {
 
     init(
         deliver: @escaping @MainActor (ClaudeCodeHookEvent, Int32?) -> Void,
-        ask: @escaping @MainActor (ClaudeCodePermissionAsk, Int32?, Ticket) -> Void
+        ask: @escaping @MainActor (ClaudeCodePermissionAsk, Int32?, Ticket) -> Void,
+        gone: @escaping @MainActor (Ticket) -> Void
     ) {
         self.deliver = deliver
         self.ask = ask
+        self.gone = gone
     }
 
     deinit { listener?.cancel() }
@@ -133,13 +136,21 @@ nonisolated final class ClaudeHookListener: @unchecked Sendable {
             let ticket = Ticket()
             waiting[ticket] = connection
             // Claude Code ended the hook (the prompt answered there, the
-            // session closed): forget the ticket.
+            // session closed, its timeout): forget the ticket, and tell the
+            // monitor, whose buttons would answer no one. A connection
+            // whose request is read stays `ready` when the other end
+            // closes, so a read is kept waiting on it: it completes when
+            // curl goes, or when our own reply closes it (the ticket
+            // already gone then).
             connection.stateUpdateHandler = { [weak self] state in
-                guard let self else { return }
                 switch state {
-                case .failed, .cancelled: waiting[ticket] = nil
+                case .failed, .cancelled: self?.forget(ticket)
                 default: break
                 }
+            }
+            connection.receive(minimumIncompleteLength: 1, maximumLength: 1) { [weak self] _, _, complete, error in
+                guard complete || error != nil else { return }
+                self?.forget(ticket)
             }
             let ask = ask
             Task { @MainActor in ask(request, target.ppid, ticket) }
@@ -157,6 +168,14 @@ nonisolated final class ClaudeHookListener: @unchecked Sendable {
             }
             reply(connection, with: nil)
         }
+    }
+
+    /// A waiting request whose hook ended without an answer from here.
+    private func forget(_ ticket: Ticket) {
+        guard let connection = waiting.removeValue(forKey: ticket) else { return }
+        connection.cancel()
+        let gone = gone
+        Task { @MainActor in gone(ticket) }
     }
 
     /// 200 with `body`, or 204 with none, then closes.

@@ -27,6 +27,11 @@ final class ClaudeSessionOpener {
     private var places: [String: Place] = [:]
     private var scanning = false
     private var lastScan: Date = .distantPast
+    /// Every session a finished scan looked for: one with no record then
+    /// (a terminal's) asks for no other scan.
+    private var scanned: Set<String> = []
+    /// A scan put off by the 10 s floor, run once it has passed.
+    private var retry: Task<Void, Never>?
 
     /// Where `session` opens, from the last scan.
     func place(of session: String) -> Place? {
@@ -34,11 +39,24 @@ final class ClaudeSessionOpener {
     }
 
     /// Reads the desktop apps' records again, off the main thread, when a
-    /// session shown has none yet (at most every 10 s); `done` runs once
-    /// the new places are in.
+    /// session shown has none yet and no scan has looked for it (at most
+    /// every 10 s: one asked sooner runs once they have passed, since until
+    /// 4.5.1 it was dropped, and a session started a few seconds after
+    /// another had no "Open" until the list changed again); `done` runs
+    /// once the new places are in, and asks again with the sessions then.
     func refresh(for sessions: [String], done: @escaping @MainActor () -> Void) {
-        guard !scanning, sessions.contains(where: { places[$0] == nil }),
-              Date().timeIntervalSince(lastScan) > 10 else { return }
+        guard sessions.contains(where: { places[$0] == nil && !scanned.contains($0) }) else { return }
+        let wait = 10 - Date().timeIntervalSince(lastScan)
+        guard !scanning, wait <= 0 else {
+            // A scan under way calls `done` when it lands, which asks again.
+            guard !scanning, retry == nil else { return }
+            retry = Task { [weak self] in
+                try? await Task.sleep(for: .seconds(wait + 0.1))
+                self?.retry = nil
+                done()
+            }
+            return
+        }
         scanning = true
         lastScan = Date()
         let apps = Self.claudeApps()
@@ -46,6 +64,7 @@ final class ClaudeSessionOpener {
             let found = Self.scan(apps: apps)
             await MainActor.run {
                 self.places = found
+                self.scanned.formUnion(sessions)
                 self.scanning = false
                 done()
             }

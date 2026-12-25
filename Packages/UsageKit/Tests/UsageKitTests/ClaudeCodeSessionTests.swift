@@ -163,6 +163,31 @@ final class ClaudeCodeSessionTests: XCTestCase {
         XCTAssertEqual(tracker.sessions[session]?.state, .working(since: at(32)))
     }
 
+    /// An answer from the island moves the session on at once: the log
+    /// would say so only once the approved tool finished.
+    func testAnAnswerFromTheIslandMovesTheSessionOnAtOnce() {
+        var tracker = ClaudeCodeSessionTracker()
+        tracker.apply(line(prompt(0)), fileSessionID: session, now: t0)
+        tracker.apply(event("PermissionRequest"), now: at(10))
+        tracker.answered(session, agentID: nil, stops: false, now: at(12))
+        XCTAssertEqual(tracker.sessions[session]?.state, .working(since: t0), "allowed or denied, the turn goes on")
+        tracker.apply(line(toolResult(240)), fileSessionID: session, now: t0)
+        XCTAssertEqual(tracker.sessions[session]?.state, .working(since: t0), "the tool's result, minutes later, changes nothing")
+
+        tracker.apply(event("PermissionRequest"), now: at(250))
+        tracker.apply(event("PermissionRequest", agent: "a1"), now: at(251))
+        tracker.answered(session, agentID: nil, stops: false, now: at(252))
+        XCTAssertEqual(tracker.sessions[session]?.state, .needsPermission(since: t0), "a subagent's prompt is still open")
+        tracker.answered(session, agentID: "a1", stops: false, now: at(253))
+        XCTAssertEqual(tracker.sessions[session]?.state, .working(since: t0))
+
+        tracker.apply(event("PermissionRequest"), now: at(260))
+        tracker.answered(session, agentID: nil, stops: true, now: at(261))
+        XCTAssertEqual(tracker.sessions[session]?.state, .finished(at: at(261)), "stopped: the turn ends")
+        tracker.answered("unknown", agentID: nil, stops: false, now: at(262))
+        XCTAssertNil(tracker.sessions["unknown"], "nothing made up for a session never seen")
+    }
+
     func testTitlesNameTheSessionAndAloneShowNothing() {
         var tracker = ClaudeCodeSessionTracker()
         tracker.apply(line(#"{"type":"ai-title","sessionId":"\#(session)","aiTitle":"Fix the build"}"#), fileSessionID: session, now: t0)
@@ -184,6 +209,17 @@ final class ClaudeCodeSessionTests: XCTestCase {
         XCTAssertTrue(tracker.visible(now: at(700)).isEmpty)
         tracker.prune(now: at(90_000))
         XCTAssertTrue(tracker.sessions.isEmpty, "forgotten after a day")
+    }
+
+    /// A session waiting for a prompt is silent by nature: it stays shown
+    /// for hours, not the half hour a silent working one gets.
+    func testASessionWaitingForTheUserStaysShown() {
+        var tracker = ClaudeCodeSessionTracker()
+        tracker.apply(line(prompt(0)), fileSessionID: session, now: t0)
+        tracker.apply(event("PermissionRequest"), now: at(10))
+        XCTAssertEqual(tracker.visible(now: at(35 * 60)).count, 1, "the user away for 35 minutes")
+        XCTAssertEqual(tracker.visible(now: at(7 * 3600)).count, 1)
+        XCTAssertTrue(tracker.visible(now: at(9 * 3600)).isEmpty, "but not for a whole day")
     }
 
     func testTheOrderMovesOnlyWithATurn() {
