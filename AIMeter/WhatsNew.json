@@ -1,6 +1,115 @@
 {
   "releases": [
     {
+      "version": "4.5.1",
+      "items": [
+        {
+          "symbol": "hand.raised",
+          "platforms": [
+            "macOS"
+          ],
+          "title": {
+            "en": "The privacy indicator stays in sight",
+            "es": "El aviso de privacidad queda a la vista",
+            "de": "Die Datenschutzanzeige bleibt sichtbar",
+            "fr": "L’indicateur de confidentialité reste visible",
+            "ja": "プライバシーインジケータが隠れなくなりました",
+            "ko": "개인 정보 보호 표시기가 가려지지 않음",
+            "pt-BR": "O indicador de privacidade fica à vista",
+            "zh-Hans": "隐私指示器不再被遮挡"
+          },
+          "detail": {
+            "en": "The session’s name beside the notch now always leaves room for macOS’s privacy indicator in the menu bar, whether it is showing or not.",
+            "es": "El nombre de la sesión junto al notch ahora siempre deja lugar para el aviso de privacidad de macOS en la barra de menús, esté visible o no.",
+            "de": "Der Name der Sitzung neben der Notch lässt jetzt immer Platz für die Datenschutzanzeige von macOS in der Menüleiste, ob sie gerade angezeigt wird oder nicht.",
+            "fr": "Le nom de la session à côté de l’encoche laisse désormais toujours la place à l’indicateur de confidentialité de macOS dans la barre des menus, qu’il soit affiché ou non.",
+            "ja": "ノッチ横のセッション名は、メニューバーにあるmacOSのプライバシーインジケータが表示されていてもいなくても、常にその場所を空けるようになりました。",
+            "ko": "노치 옆의 세션 이름이 이제 메뉴 막대에 있는 macOS 개인 정보 보호 표시기의 자리를 표시 여부와 관계없이 항상 비워 둡니다.",
+            "pt-BR": "O nome da sessão ao lado do notch agora sempre deixa espaço para o indicador de privacidade do macOS na barra de menus, esteja ele visível ou não.",
+            "zh-Hans": "刘海旁的会话名称现在始终为菜单栏中的 macOS 隐私指示器留出位置，无论它是否显示。"
+          }
+        },
+        {
+          "symbol": "checkmark.circle",
+          "platforms": [
+            "macOS"
+          ],
+          "title": {
+            "en": "Answers from the island take effect at once",
+            "es": "Las respuestas desde la isla se notan al momento",
+            "de": "Antworten aus der Insel wirken sofort",
+            "fr": "Les réponses depuis l’îlot s’appliquent aussitôt",
+            "ja": "アイランドからの応答がすぐに反映",
+            "ko": "아일랜드에서 한 응답이 바로 반영됨",
+            "pt-BR": "As respostas pela ilha valem na hora",
+            "zh-Hans": "在岛上的回应立即生效"
+          },
+          "detail": {
+            "en": "After Approve or Deny, the session shows as working right away. A prompt that timed out loses its buttons, and a session waiting for you stays on the island.",
+            "es": "Después de Aprobar o Rechazar, la sesión aparece trabajando de inmediato. Un permiso que ya caducó pierde sus botones, y una sesión que te espera se queda en la isla.",
+            "de": "Nach Erlauben oder Ablehnen wird die Sitzung sofort als aktiv angezeigt. Eine abgelaufene Anfrage verliert ihre Tasten, und eine Sitzung, die auf dich wartet, bleibt in der Insel.",
+            "fr": "Après Autoriser ou Refuser, la session apparaît aussitôt au travail. Une demande expirée perd ses boutons, et une session qui vous attend reste dans l’îlot.",
+            "ja": "許可または拒否のあと、セッションはすぐに作業中として表示されます。期限切れになった確認からはボタンが消え、あなたを待っているセッションはアイランドに残ります。",
+            "ko": "허용하거나 거부하면 세션이 바로 작업 중으로 표시됩니다. 시간이 지난 요청에서는 버튼이 사라지고, 사용자를 기다리는 세션은 아일랜드에 남습니다.",
+            "pt-BR": "Depois de Permitir ou Negar, a sessão aparece trabalhando na hora. Um pedido que expirou perde os botões, e uma sessão esperando por você continua na ilha.",
+            "zh-Hans": "允许或拒绝之后，会话会立即显示为工作中。已超时的请求不再显示按钮，等待你的会话会留在岛上。"
+          }
+        },
+        {
+          "symbol": "bell.badge",
+          "platforms": [
+            "iOS"
+          ],
+          "title": {
+            "en": "Fewer repeated alerts, fresher widgets",
+            "es": "Menos avisos repetidos, widgets al día",
+            "de": "Weniger doppelte Hinweise, aktuellere Widgets",
+            "fr": "Moins d’alertes répétées, des widgets à jour",
+            "ja": "繰り返しの通知が減り、ウィジェットがより最新に",
+            "ko": "반복 알림은 줄고 위젯은 더 최신으로",
+            "pt-BR": "Menos alertas repetidos, widgets em dia",
+            "zh-Hans": "重复提醒更少，小组件更及时"
+          },
+          "detail": {
+            "en": "A run-out warning comes once per limit, even after you tap it. A widget shows the latest figures when another one has just fetched them.",
+            "es": "El aviso de que se te acaba llega una vez por límite, aunque lo toques. Un widget muestra las cifras más recientes cuando otro acaba de traerlas.",
+            "de": "Eine Warnung vor dem Aufbrauchen kommt einmal pro Limit, auch nachdem du darauf getippt hast. Ein Widget zeigt die neuesten Werte, wenn ein anderes sie gerade geladen hat.",
+            "fr": "L’alerte d’épuisement arrive une fois par limite, même après l’avoir touchée. Un widget affiche les derniers chiffres quand un autre vient de les récupérer.",
+            "ja": "上限に達しそうな警告は、タップしたあとでも上限ごとに1回だけ届きます。別のウィジェットが取得したばかりの最新の数値も表示されます。",
+            "ko": "소진 경고는 탭한 뒤에도 한도마다 한 번만 옵니다. 다른 위젯이 방금 가져온 최신 수치를 위젯이 함께 보여 줍니다.",
+            "pt-BR": "O alerta de que o limite vai acabar chega uma vez por limite, mesmo depois de você tocar nele. Um widget mostra os números mais recentes quando outro acabou de buscá-los.",
+            "zh-Hans": "即将用尽的提醒每个限制只发一次，即使你轻点过它。另一个小组件刚获取到最新数据时，小组件也会显示它们。"
+          }
+        },
+        {
+          "symbol": "applewatch",
+          "platforms": [
+            "iOS"
+          ],
+          "title": {
+            "en": "Apple Watch keeps up",
+            "es": "El Apple Watch se mantiene al día",
+            "de": "Die Apple Watch bleibt aktuell",
+            "fr": "L’Apple Watch reste à jour",
+            "ja": "Apple Watchが最新の状態に",
+            "ko": "Apple Watch가 최신 상태로 유지됨",
+            "pt-BR": "O Apple Watch fica em dia",
+            "zh-Hans": "Apple Watch 保持最新"
+          },
+          "detail": {
+            "en": "Its background refresh now waits for the iPhone’s answer, and a late update no longer brings back older figures.",
+            "es": "Su actualización en segundo plano ahora espera la respuesta del iPhone, y una actualización que llega tarde ya no regresa cifras viejas.",
+            "de": "Die Aktualisierung im Hintergrund wartet jetzt auf die Antwort des iPhone, und ein verspätetes Update bringt keine älteren Werte mehr zurück.",
+            "fr": "Son actualisation en arrière-plan attend désormais la réponse de l’iPhone, et une mise à jour arrivée en retard ne ramène plus d’anciens chiffres.",
+            "ja": "バックグラウンド更新はiPhoneの応答を待つようになり、遅れて届いた更新で古い数値に戻ることもなくなりました。",
+            "ko": "백그라운드 새로 고침이 이제 iPhone의 응답을 기다리며, 늦게 도착한 업데이트가 이전 수치를 되돌리지 않습니다.",
+            "pt-BR": "A atualização em segundo plano agora espera a resposta do iPhone, e uma atualização atrasada não traz mais números antigos de volta.",
+            "zh-Hans": "后台刷新现在会等待 iPhone 的回应，迟到的更新也不会再带回旧数据。"
+          }
+        }
+      ]
+    },
+    {
       "version": "4.5.0",
       "items": [
         {
